@@ -25,6 +25,7 @@ import asyncio
 import importlib
 import importlib.abc
 import importlib.machinery
+import importlib.metadata
 import importlib.util
 import inspect
 import json
@@ -102,6 +103,14 @@ class _Stubs(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
 
 _STUBS = _Stubs()
+_real_version = importlib.metadata.version
+
+
+def _version(name: str) -> str:
+    # A stubbed package has no installed metadata; libraries that check its version at import get a placeholder.
+    if name in _STUBS.names or name.replace("-", "_") in _STUBS.names:
+        return "0"
+    return _real_version(name)
 
 
 def load_file(path: str) -> tuple[types.ModuleType, list[str]]:
@@ -123,6 +132,7 @@ def load_file(path: str) -> tuple[types.ModuleType, list[str]]:
             sys.modules[pkg] = m
     if _STUBS not in sys.meta_path:
         sys.meta_path.insert(0, _STUBS)  # it only answers for names already chosen for stubbing
+        importlib.metadata.version = _version
     stubbed: list[str] = []
     for _ in range(50):
         sp = importlib.util.spec_from_file_location(".".join(parts), p)
@@ -222,6 +232,13 @@ class PythonGrader:
         return json.loads(tpl.replace("{t}", json.dumps(t)[1:-1]))
 
     async def grade(self, output: str, sample: Sample) -> str:
+        got = await self._grade(output, sample)
+        if "_Anything object" in got:
+            # The verdict came out of a stubbed dependency: not evidence of anything.
+            raise RuntimeError(f"grader used a stubbed module ({', '.join(self.stubbed)}); install it")
+        return got
+
+    async def _grade(self, output: str, sample: Sample) -> str:
         if self.by_name:
             kw = dict(self.fixed)
             kw.update({n: None for n in self.other})  # e.g. open-instruct's tokenized_prediction, unused for text

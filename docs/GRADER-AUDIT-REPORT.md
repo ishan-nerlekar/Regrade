@@ -47,7 +47,9 @@ set is ASCII only, so curly quotes and dashes survive: `O’Neill` does not matc
 `1914-1918` (exact match 0, F1 0.0). Found in Inspect `exact()`/`f1()` (used by inspect_evals squad, drop,
 infinite_bench; [#6798](https://github.com/UKGovernmentBEIS/inspect_ai/issues/6798)), veRL's Search-R1 exact match
 (the default for its seven `searchR1_*` datasets; [PR #8859](https://github.com/verl-project/verl/pull/8859), closed by a maintainer without comment), SkyRL's
-search env ([PR #2827](https://github.com/skyrl-project/SkyRL/pull/2827)) and open-instruct's string verifiers.
+search env ([PR #2827](https://github.com/skyrl-project/SkyRL/pull/2827)), open-instruct's string verifiers and
+lm-evaluation-harness `exact_match` with `ignore_punctuation` (nq_open, triviaqa; another contributor's open PR #4675
+fixes that one).
 How often it can bite, counted on the dev sets ([script](../scripts/typographic_gold_answers.py)): questions where
 **every** gold answer contains such a character, so a model that types the ASCII form cannot get exact-match credit:
 
