@@ -10,8 +10,8 @@ pointed it at the graders of 15 evaluation and RL libraries.
 
 **As of November 29, 2026:**
 
-- **38 issues and 12 open pull requests** filed in 10 projects (Inspect, inspect_evals, Terminal-Bench 2 and 4,
-  Hugging Face Math-Verify and lighteval, veRL, SkyRL, GitNexus, HELM), from these audits by hand and with the tool. Every
+- **38 issues and 14 open pull requests** filed in 12 projects (Inspect, inspect_evals, Terminal-Bench 2 and 4,
+  Hugging Face Math-Verify and lighteval, veRL, SkyRL, GitNexus, HELM, LiveBench, NVIDIA NeMo-Skills), from these audits by hand and with the tool. Every
   finding was reproduced on the project's current code and checked against its tracker before filing. No PR is merged
   yet; the oldest are three weeks old. veRL's maintainers closed both veRL PRs (#8814, #8859) without comment, the same
   day they closed many other outside PRs.
@@ -31,13 +31,20 @@ Several graders score the first one, or skip a formatted final answer and fall b
 | Math-Verify `parse()` ([PR #103](https://github.com/huggingface/Math-Verify/pull/103)), same code in lighteval ([PR #1522](https://github.com/huggingface/lighteval/pull/1522)) | `ANSWER: 18` / `Wait, I made an error.` / `ANSWER: **129**` | 18 |
 | veRL GSM8K reward ([PR #8814](https://github.com/verl-project/verl/pull/8814), closed without comment) | `#### 18` / `Wait, I made an error.` / `#### **129**` | reward 1 for 18 |
 | SkyRL GSM8K env ([PR #2826](https://github.com/skyrl-project/SkyRL/pull/2826)) | `#### 18` / `Wait, I made an error.` / `#### 129` | reward 1 for 18 |
+| NeMo-Skills multiple choice, the main path for its GPQA/MMLU/SuperGPQA prompts ([PR #1553](https://github.com/NVIDIA-NeMo/Skills/pull/1553)) | `Answer: C` / `That was wrong.` / `Answer: **A**` | C |
+| LiveBench spatial ([PR #599](https://github.com/LiveBench/LiveBench/pull/599)) | `Could be **2**, **3** or **4**.` | full credit for 3 |
+| LiveBench web_of_lies ([PR #599](https://github.com/LiveBench/LiveBench/pull/599)) | `yes, no, yes` … `no, no, yes` … `Final answer: yes, no, yes` | the middle guess |
 
-In the last two, an RL run pays full reward for an answer the model withdrew. In Math-Verify, `*` is an operator in
+In the veRL and SkyRL rows, an RL run pays full reward for an answer the model withdrew. LiveBench's spatial grader
+accepts the answer in any of the last three bolded spans, so bolding several candidates scores; its web_of_lies fallback
+keeps the combination whose *first* occurrence is latest, so returning to an earlier answer scores the abandoned one. In Math-Verify, `*` is an operator in
 the plain-expression regex, so `129**` matches as an expression, fails to parse, and the earlier number wins.
 
 **2. Ordinary formatting turns a right answer wrong.** `**ANSWER:** C`, `` ANSWER: `C` ``, `ANSWER: (C) Paris`
 (Inspect [#6535](https://github.com/UKGovernmentBEIS/inspect_ai/issues/6535)), `#### 18.`, `#### $18`, `ANSWER: Yes.`
-(inspect_evals vqa_rad [#2917](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2917)). Real effect, measured
+(inspect_evals vqa_rad [#2917](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2917)), `Answer: **C**` and
+`Answer: (C)` (NeMo-Skills [PR #1553](https://github.com/NVIDIA-NeMo/Skills/pull/1553)), `<solution>Yes, No, Yes</solution>`
+scored 0 against `yes, no, yes` (LiveBench [PR #599](https://github.com/LiveBench/LiveBench/pull/599)). Real effect, measured
 by another contributor on #6535 ([comment](https://github.com/UKGovernmentBEIS/inspect_ai/issues/6535#issuecomment-7093236531)):
 on wmdp_bio, a model that wrote `ANSWER: $B` (copying the prompt's `$LETTER`) in 838 of 1,273 replies was logged at
 **27.0%** accuracy; reading the `$` as formatting gives **85.3%** on the same replies.

@@ -262,7 +262,18 @@ Two rewrite changes came out of the same batch:
 
 And one audit rule: on a yes/no judge, "No" scoring like an unparsed reply is the negative verdict, not an unread word.
 
-Findings from this batch are being reported to the projects first; they will be listed here once filed.
+**Shot at (Nov 29)**, every flag checked by hand on the project's latest `main` and against its tracker:
+
+| Grader | Result |
+|---|---|
+| LiveBench `spatial` (with `--frame '**{a}**'`) | any of the last three bold spans counts: bolding several candidates, or a withdrawn draft, gets full credit; `**3.**` scores 0. Fixed in [LiveBench/LiveBench#599](https://github.com/LiveBench/LiveBench/pull/599) |
+| LiveBench `web_of_lies_v2`/`v3` | `returned_to_first_answer`: the plain-text fallback keeps the combination whose first occurrence is latest; the `<solution>` path is case- and space-sensitive (`Yes, No, Yes` = 0). Same PR |
+| NeMo-Skills `eval_mcq.extract_letter` (with `--frame 'Answer: {a}'`) | `Answer: **C**`, `(C)`, `` `C` ``, `[C]` read as no letter; a withdrawn earlier `Answer: X` is scored. Fixed in [NVIDIA-NeMo/Skills#1553](https://github.com/NVIDIA-NeMo/Skills/pull/1553) |
+| NeMo-Skills `extract_answer\|math_equal` (default, boxed) | clean |
+| NeMo-Skills `extract_answer?relaxed=true` | `The final answer is (.+)$` has no `re.MULTILINE`: text after that line, bold or backticks lose the answer (noted in #1553; it is a fallback in practice) |
+| Qwen2.5-Math `extract_answer\|math_equal` (`data_name="math"`) | clean (42 cases; run on a Mac with its LaTeX dependencies installed) |
+| simple-evals `check_equality` (judge) | only an exact `yes` counts: `Yes.`, `**Yes**`, `Yes, because...` read as not equal. GPQA's `ANSWER_PATTERN_MULTICHOICE` misses bold and parentheses and takes the first match. Not filed: the repository is deprecated (July 2025) |
+| LiveBench `aime`, `cta`, `zebra_puzzle`, `theory_of_mind`, `house_traversal` | minor only (a hedge, a trailing note) |
 
 ## Limits
 
