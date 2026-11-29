@@ -29,8 +29,10 @@ import importlib.metadata
 import importlib.util
 import inspect
 import json
+import re
 import shlex
 import sys
+import textwrap
 import traceback
 import types
 from pathlib import Path
@@ -70,6 +72,9 @@ class _Anything:
     def __getitem__(self, key):
         return self
 
+    def __setitem__(self, key, value):  # module-level setup on a stub, e.g. jinja_env.globals["f"] = f
+        pass
+
     def __iter__(self):
         return iter(())
 
@@ -103,6 +108,44 @@ class _Stubs(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
 
 _STUBS = _Stubs()
+
+
+class _RepoPackages(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """Absolute imports of the grader's own repository (`from livebench.process_results.util import ...` in a
+    file that sits in a directory without __init__.py): directories under a known repo root become packages
+    whose __init__ is not run, like the grader file's own packages; modules inside import normally."""
+
+    def __init__(self):
+        self.roots: dict[str, Path] = {}  # top-level package name -> directory that contains it
+
+    def find_spec(self, fullname, path=None, target=None):
+        top = fullname.split(".")[0]
+        if top not in self.roots:
+            return None
+        d = self.roots[top].joinpath(*fullname.split("."))
+        if d.is_dir():
+            return importlib.machinery.ModuleSpec(fullname, self, is_package=True)
+        return None
+
+    def create_module(self, spec):
+        m = types.ModuleType(spec.name)
+        m.__path__ = [str(self.roots[spec.name.split(".")[0]].joinpath(*spec.name.split(".")))]
+        return m
+
+    def exec_module(self, module):
+        pass
+
+
+_REPO = _RepoPackages()
+
+
+def _repo_root_for(name: str, start: Path) -> Path | None:
+    """The nearest ancestor of `start` that contains the package `name` (a directory) or module `name.py`."""
+    top = name.split(".")[0]
+    for anc in start.parents:
+        if (anc / top).is_dir() or (anc / f"{top}.py").is_file():
+            return anc
+    return None
 _real_version = importlib.metadata.version
 
 
@@ -124,6 +167,15 @@ def load_file(path: str) -> tuple[types.ModuleType, list[str]]:
         root = root.parent
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
+    if len(parts) == 1:
+        # A file outside any package that still imports its siblings relatively (simple-evals: `from .types
+        # import ...`): give it a placeholder package rooted at its directory.
+        pkg = "_kmpkg_" + "".join(c if c.isalnum() else "_" for c in p.parent.name)
+        if pkg not in sys.modules:
+            m = types.ModuleType(pkg)
+            m.__path__ = [str(p.parent)]
+            sys.modules[pkg] = m
+        parts.insert(0, pkg)
     for i in range(1, len(parts)):
         pkg = ".".join(parts[:i])
         if pkg not in sys.modules:
@@ -133,6 +185,8 @@ def load_file(path: str) -> tuple[types.ModuleType, list[str]]:
     if _STUBS not in sys.meta_path:
         sys.meta_path.insert(0, _STUBS)  # it only answers for names already chosen for stubbing
         importlib.metadata.version = _version
+    if _REPO not in sys.meta_path:
+        sys.meta_path.insert(1, _REPO)  # it only answers for repo roots found below
     stubbed: list[str] = []
     for _ in range(50):
         sp = importlib.util.spec_from_file_location(".".join(parts), p)
@@ -146,6 +200,16 @@ def load_file(path: str) -> tuple[types.ModuleType, list[str]]:
             name = e.name if isinstance(e, ModuleNotFoundError) else _failing_import(e, p, root)
             if not name or name in _STUBS.names:
                 raise
+            top = name.split(".")[0]
+            repo = _repo_root_for(name, p) if isinstance(e, ModuleNotFoundError) else None
+            if repo is not None and top not in _REPO.roots:
+                # the grader's own repository, imported absolutely: resolve it from source rather than stub it
+                _REPO.roots[top] = repo
+                if (repo / f"{top}.py").is_file() and str(repo) not in sys.path:
+                    sys.path.insert(0, str(repo))
+                for k in [k for k in sys.modules if k == top or k.startswith(top + ".")]:
+                    del sys.modules[k]
+                continue
             for k in [k for k in sys.modules if k == name or k.startswith(name + ".")]:
                 del sys.modules[k]
             _STUBS.names.add(name)
@@ -195,6 +259,130 @@ def _value(s: str):
         return s
 
 
+# Fallbacks when a parameter's name is not in the lists above: its words decide (`predicted_answer`,
+# `pred_str` -> output; `gt_answer`, `gold_answer` -> target).
+OUTPUT_WORDS = ("pred", "respon", "output", "completion", "generat", "hypothes", "extracted", "parsed", "candidate",
+                "student", "submitted", "model", "llm")
+TARGET_WORDS = ("gt", "gold", "ref", "target", "truth", "label", "expect", "answer", "solution", "correct")
+# A parameter that is an LLM the grader asks (simple-evals' `sampler`, an OpenAI-style `client`): it gets a
+# scripted model, which makes the grader a judge grader.
+JUDGE_NAMES = ("sampler", "client", "llm", "judge", "judge_model", "judge_client", "grader_model", "equality_checker",
+               "openai_client", "chat_model")
+
+
+def _role(name: str) -> str | None:
+    words = name.lower().split("_")
+    if any(w.startswith(h) for w in words for h in OUTPUT_WORDS):
+        return "output"
+    if any(w.startswith(h) for w in words for h in TARGET_WORDS):
+        return "target"
+    return None
+
+
+def _is_judge(p: inspect.Parameter) -> bool:
+    ann = p.annotation if isinstance(p.annotation, str) else getattr(p.annotation, "__name__", "")
+    return (p.name in JUDGE_NAMES or p.name.endswith(("_sampler", "_client"))
+            or any(w in str(ann) for w in ("Sampler", "Client", "ChatModel")))
+
+
+class _Reply(str):
+    """A scripted model reply that reads as a string and as the response objects graders unwrap: simple-evals'
+    `.response_text`, OpenAI's `.choices[0].message.content`, `.text`, `.content`; it can also be awaited."""
+    response_text = property(str.__str__)
+    text = property(str.__str__)
+    content = property(str.__str__)
+
+    @property
+    def choices(self):
+        msg = types.SimpleNamespace(content=str(self), role="assistant")
+        return [types.SimpleNamespace(message=msg, text=str(self), finish_reason="stop")]
+
+    @property
+    def message(self):
+        return types.SimpleNamespace(content=str(self), role="assistant")
+
+    def __await__(self):
+        async def _self():
+            return self
+        return _self().__await__()
+
+
+def _prompt_text(obj) -> str:
+    if isinstance(obj, str):
+        return obj
+    if isinstance(obj, dict):
+        return "\n".join(_prompt_text(v) for k, v in obj.items() if k in ("content", "prompt", "text", "messages", "input"))
+    if isinstance(obj, (list, tuple)):
+        return "\n".join(_prompt_text(v) for v in obj)
+    return ""
+
+
+class _ScriptedLLM:
+    """Stands in for a sampler or client: any attribute chain (`client.chat.completions.create`) ends in a call
+    that records the prompt and returns the scripted reply."""
+
+    def __init__(self):
+        self.reply = "UNSURE"
+        self.prompt = ""
+
+    def __call__(self, *args, **kwargs):
+        self.prompt = _prompt_text(list(args) + [kwargs])
+        return _Reply(self.reply)
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return self
+
+
+def _regex_extractor(pattern, last: bool):
+    rx = re.compile(pattern) if isinstance(pattern, str) else pattern
+
+    def extract(response):
+        found = [m.group(1) if m.groups() else m.group(0) for m in rx.finditer(response)]
+        return (found[-1] if last else found[0]) if found else None
+    return extract
+
+
+def _nested(outer, name: str):
+    """A function defined inside another (NeMo-Skills' `eval_mcq.extract_letter`), rebuilt from its code object.
+    Only functions that use no variables of the enclosing call can be rebuilt; literal defaults are recovered
+    from the source, since a nested function's defaults are evaluated only when the outer function runs."""
+    import ast
+    code = next((c for c in outer.__code__.co_consts if isinstance(c, types.CodeType) and c.co_name == name), None)
+    if code is None:
+        raise AttributeError(f"{outer.__name__} defines no function {name!r}")
+    if code.co_freevars:
+        raise ValueError(f"{outer.__name__}.{name} uses variables of {outer.__name__} ({', '.join(code.co_freevars)}); "
+                         "it cannot be called on its own")
+    fn = types.FunctionType(code, outer.__globals__, name)
+    try:
+        tree = ast.parse(textwrap.dedent(inspect.getsource(outer)))
+        node = next(n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name)
+        lit = lambda d: ast.literal_eval(d)  # noqa: E731
+        if node.args.defaults:
+            fn.__defaults__ = tuple(lit(d) for d in node.args.defaults)
+        kw = {a.arg: lit(d) for a, d in zip(node.args.kwonlyargs, node.args.kw_defaults) if d is not None}
+        if kw:
+            fn.__kwdefaults__ = kw
+    except (OSError, StopIteration, ValueError, SyntaxError):
+        pass  # no source or non-literal defaults: those arguments are passed None unless fixed with ?k=v
+    return fn
+
+
+def _resolve(module, attr: str):
+    """`name`, `Class.method`, or `outer.inner` for a function nested in another."""
+    obj = module
+    for part in attr.split("."):
+        if hasattr(obj, part):
+            obj = getattr(obj, part)
+        elif inspect.isfunction(obj):
+            obj = _nested(obj, part)
+        else:
+            raise AttributeError(f"{attr}: no {part!r}")
+    return obj
+
+
 class PythonGrader:
     def __init__(self, spec: str):
         spec_, _, query = spec.partition("?")
@@ -202,12 +390,16 @@ class PythonGrader:
         self.fixed = {k: _value(v) for k, v in parse_qsl(query)}
         # ?_target=<JSON with {t}>: how the grader wants the correct answer, e.g. {"target": ["{t}"]}
         self.target_template = self.fixed.pop("_target", None)
+        # ?_match=last: a regex grader takes the last match (default: the first, like re.search)
+        match_last = self.fixed.pop("_match", "first") == "last"
         self.stubbed: list[str] = []
         if mod.endswith(".py"):
             m, self.stubbed = load_file(mod)
         else:
             m = importlib.import_module(mod)
-        fn = getattr(m, attr)
+        fn = _resolve(m, attr)
+        if isinstance(fn, (str, re.Pattern)):
+            fn = _regex_extractor(fn, match_last)  # an answer pattern constant, e.g. ANSWER_PATTERN_MULTICHOICE
         self.fn = fn() if inspect.isclass(fn) else fn
         self.name = f"python:{spec}"
         if self.stubbed:
@@ -215,15 +407,33 @@ class PythonGrader:
         params = [p for p in inspect.signature(self.fn).parameters.values()
                   if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
         names = [p.name for p in params]
-        self.batch = bool(names) and names[0] == "completions"  # TRL reward functions
-        self.out_param = "completions" if self.batch else next((n for n in OUTPUT_NAMES if n in names), None)
-        self.target_param = next((n for n in TARGET_NAMES if n in names and n != self.out_param), None)
-        self.other = [p.name for p in params if p.default is p.empty and p.name not in
-                      (self.out_param, self.target_param) and p.name not in self.fixed]
+        self.judge_param = next((p.name for p in params if _is_judge(p) and p.name not in self.fixed), None)
+        self.llm = _ScriptedLLM()
+        free = [n for n in names if n != self.judge_param and n not in self.fixed]
+        self.batch = bool(free) and free[0] == "completions"  # TRL reward functions
+        self.out_param = "completions" if self.batch else next((n for n in OUTPUT_NAMES if n in free), None)
+        self.target_param = next((n for n in TARGET_NAMES if n in free and n != self.out_param), None)
+        # name words decide only for arguments without defaults (`extract_regex=...` is an option, not the text)
+        needed = [p.name for p in params if p.default is p.empty and p.name in free]
+        if self.out_param is None:
+            self.out_param = next((n for n in needed if _role(n) == "output" and n != self.target_param), None)
+        if self.target_param is None:
+            self.target_param = next((n for n in needed if _role(n) == "target" and n != self.out_param), None)
+        required = [p.name for p in params if p.default is p.empty and p.name in free
+                    and p.name not in (self.out_param, self.target_param)]
+        self.sample_param = None
+        if self.out_param is None and self.target_param is None and required:
+            # Names say nothing (`expr1, expr2`, `a, b`): positional, output then target, then the sample.
+            self.out_param = required.pop(0)
+            self.target_param = required.pop(0) if required else None
+            self.sample_param = required.pop(0) if required else None
+        elif self.out_param is None and required:
+            self.out_param = required.pop(0)
+        elif self.out_param is None and self.target_param and not required:
+            self.out_param, self.target_param = self.target_param, None  # one free argument: the text to read
+        self.other = required  # e.g. open-instruct's tokenized_prediction, unused for text: passed None
         # No target argument: an extractor (postprocessor, answer parser); its result is compared to the target.
         self.extractor = self.out_param is not None and self.target_param is None
-        self.by_name = self.out_param is not None
-        self._with_sample = not self.by_name and len(params) >= 3
 
     def _target(self, t: str):
         if self.target_template is None:
@@ -231,29 +441,68 @@ class PythonGrader:
         tpl = json.dumps(self.target_template)
         return json.loads(tpl.replace("{t}", json.dumps(t)[1:-1]))
 
-    async def grade(self, output: str, sample: Sample) -> str:
-        got = await self._grade(output, sample)
-        if "_Anything object" in got:
+    async def _call(self, output, sample: Sample, with_target: bool = True):
+        kw = dict(self.fixed)
+        kw.update({n: None for n in self.other})
+        if self.judge_param:
+            kw[self.judge_param] = self.llm
+        if self.sample_param:
+            kw[self.sample_param] = sample
+        if self.batch:
+            kw["completions"] = [[{"role": "assistant", "content": output}]]
+            kw[self.target_param] = [sample.target]
+        else:
+            kw[self.out_param] = output
+            if self.target_param and with_target:
+                kw[self.target_param] = self._target(sample.target)
+        got = await call(self.fn, **kw)
+        if isinstance(got, _Anything) or "_Anything object" in repr(got):
             # The verdict came out of a stubbed dependency: not evidence of anything.
             raise RuntimeError(f"grader used a stubbed module ({', '.join(self.stubbed)}); install it")
         return got
 
-    async def _grade(self, output: str, sample: Sample) -> str:
-        if self.by_name:
-            kw = dict(self.fixed)
-            kw.update({n: None for n in self.other})  # e.g. open-instruct's tokenized_prediction, unused for text
-            if self.batch:
-                kw["completions"] = [[{"role": "assistant", "content": output}]]
-                kw[self.target_param] = [sample.target]
-            elif self.extractor:
-                kw[self.out_param] = output
-                got = await call(self.fn, **kw)
-                return label(_same(got, sample.target))
-            else:
-                kw[self.out_param], kw[self.target_param] = output, self._target(sample.target)
-            return label(verdict(await call(self.fn, **kw)))
-        args = (output, sample.target, sample) if self._with_sample else (output, sample.target)
-        return label(verdict(await call(self.fn, *args, **self.fixed)))
+    async def extract(self, output, sample: Sample):
+        """The raw result of an extractor stage (pipelines)."""
+        if not self.extractor:
+            raise ValueError(f"{self.name} takes a target, so it cannot be an extraction stage")
+        return await self._call(output, sample)
+
+    async def grade(self, output, sample: Sample) -> str:
+        got = await self._call(output, sample)
+        return label(_same(got, sample.target)) if self.extractor else label(verdict(got))
+
+    # ---- judge graders: the LLM parameter answers with a scripted reply
+    def uses_judge(self, sample: Sample) -> bool:
+        return self.judge_param is not None
+
+    async def grade_judge(self, reply: str, output, sample: Sample) -> str:
+        self.llm.reply = reply
+        return await self.grade(output if output is not None else (sample.output or sample.target), sample)
+
+    @property
+    def judge_prompt(self) -> str:
+        return self.llm.prompt
+
+
+class PipelineGrader:
+    """`spec|spec|...`: every stage but the last extracts (output -> answer); the last grades the answer, or, if
+    it is an extractor too, its result is compared to the target. For graders split in two, e.g. NeMo-Skills'
+    `extract_answer` then `math_equal`."""
+
+    def __init__(self, specs: list[str]):
+        self.stages = [PythonGrader(s.partition(":")[2]) for s in specs[:-1]]
+        self.last = load_grader(specs[-1])
+        self.name = "|".join(specs)
+
+    async def grade(self, output: str, sample: Sample) -> str:
+        value = output
+        for stage in self.stages:
+            value = await stage.extract(value, sample)
+            if value is None:
+                break
+        if not isinstance(self.last, PythonGrader):
+            value = "" if value is None else str(value)  # a command reads text on stdin
+        return await self.last.grade(value, sample)  # a Python comparator gets None, as in the grader's own code
 
 
 class CommandGrader:
@@ -271,6 +520,11 @@ class CommandGrader:
 
 
 def load_grader(spec: str):
+    specs = re.split(r"\s*\|\s*(?=(?:python|cmd):)", spec)
+    if len(specs) > 1:
+        if any(not s.startswith("python:") for s in specs[:-1]):
+            raise ValueError("pipeline stages before the last must be python: extractors")
+        return PipelineGrader(specs)
     kind, _, rest = spec.partition(":")
     if kind == "python":
         return PythonGrader(rest)

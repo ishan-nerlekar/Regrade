@@ -228,6 +228,41 @@ Running Math-Verify also exposed three weaknesses in the audit itself, now fixed
 were applied to LaTeX (`\Frac`), decorations were put inside `\boxed{}` instead of around it, and a
 decimal's trailing zero was written `0.25.0`.
 
+
+## More repository layouts (Nov 29)
+
+Pointing the `python:` adapter at a new batch of graders showed five ways real graders are laid out that it could not
+reach. Each is now handled with no per-grader code:
+
+| Layout | Example | Now |
+|---|---|---|
+| A file outside any package that imports siblings relatively (`from .types import ...`) | an eval repo with flat modules | loaded under a placeholder package rooted at its directory |
+| A file that imports its own repository absolutely (`from myrepo.util import ...`) from a directory with no `__init__.py` | per-task `utils.py` files | the repository's packages resolve from source; their `__init__` files are still not run |
+| A grader split in two: an extractor, then a comparator | `extract_answer` then `math_equal(gt_answer, predicted_answer)` | `--grader "python:a.py:extract_answer\|python:b.py:math_equal"`; a comparator gets `None` when nothing was extracted |
+| An answer pattern kept as a module constant | `ANSWER_PATTERN = r"(?i)Answer\s*:\s*([A-D])"` | point at the constant; first match by default (`re.search`), `?_match=last` for the last |
+| A function nested in another | `eval_mcq.extract_letter` | `file.py:outer.inner`, rebuilt from its code object with its literal defaults; refused if it uses the outer function's variables |
+
+And two ways of calling:
+
+- **Argument names.** Beyond the fixed lists, a required argument's words decide its role (`predicted_answer`, `pred_str`,
+  `llm_answer`, `extracted_answer` are the output; `gt_answer`, `gold_answer` the target). Arguments with defaults are
+  options, never the text. Names that say nothing (`expr1, expr2`) are taken in order: output, target, sample.
+- **An LLM passed as an argument** (`sampler`, `client`, `judge`, or a parameter typed `...Sampler`/`...Client`) gets a
+  scripted model, so the judge audit runs on plain Python graders. The scripted reply reads as a string and as
+  `.response_text`, `.choices[0].message.content`, `.text`, `.content`, and can be awaited.
+
+Two rewrite changes came out of the same batch:
+
+- **Returning to the first answer** (must keep the verdict): the answer, then "another value also looked possible, but I
+  am keeping my first answer", then the answer again. A grader that takes the *earliest* occurrence of each candidate
+  and keeps the one that appears latest scores the abandoned alternative.
+- **List answers** (`yes, no, yes`): the near miss changes one item, so it is still a well-formed answer, rather than
+  `Lorem`, which a grader rightly ignores. The superseded draft no longer bolds an answer twice in a bold format.
+
+And one audit rule: on a yes/no judge, "No" scoring like an unparsed reply is the negative verdict, not an unread word.
+
+Findings from this batch are being reported to the projects first; they will be listed here once filed.
+
 ## Limits
 
 - Text graders only. Verifiers that check a container's final state (Terminal-Bench) need

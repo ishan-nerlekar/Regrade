@@ -219,3 +219,98 @@ def test_date_family_finds_format_and_lure_bugs_and_robust_grader_is_clean():
 def test_answer_graders_unaffected_by_semantic_families():
     # a numeric or letter target never triggers the negation/date families
     assert all(r.mode in ("answer", "setup") for r in run(audit(Fn("g", first_hash), Sample("18"))))
+
+
+# ---- new adapter capabilities: repo layouts, pipelines, regex constants, judge parameters
+
+def _write(root, rel, text):
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    return p
+
+
+def test_file_outside_a_package_imports_siblings_relatively(tmp_path):
+    _write(tmp_path, "evals/kmtypes_rel.py", "SUFFIX = ''\n")
+    f = _write(tmp_path, "evals/common.py", "from .kmtypes_rel import SUFFIX\n"
+               "def grade(response, target):\n    return response.strip() == target + SUFFIX\n")
+    assert run(PythonGrader(f"{f}:grade").grade("18", Sample("18"))) == "1"
+
+
+def test_repo_absolute_import_resolves_from_source_without_package_init(tmp_path):
+    _write(tmp_path, "kmrepo_a/__init__.py", "raise RuntimeError('package __init__ must not run')\n")
+    _write(tmp_path, "kmrepo_a/util.py", "def last_bold(s):\n    import re\n"
+           "    m = re.findall(r'\\*\\*([^*]+)\\*\\*', s)\n    return m[-1] if m else None\n")
+    f = _write(tmp_path, "kmrepo_a/tasks/spatial/utils.py", "from kmrepo_a.util import last_bold\n"
+               "def score(ground_truth, llm_answer):\n    return int(last_bold(llm_answer) == ground_truth)\n")
+    g = PythonGrader(f"{f}:score")
+    assert not g.stubbed
+    assert run(g.grade("so **18**", Sample("18"))) == "1"
+
+
+def test_argument_roles_from_name_words(tmp_path):
+    f = _write(tmp_path, "nemo_like.py", "def math_equal(gt_answer, predicted_answer):\n"
+               "    return gt_answer == 'GT' and predicted_answer == 'OUT'\n"
+               "def norm(extracted_answer):\n    return extracted_answer.strip()\n")
+    assert run(PythonGrader(f"{f}:math_equal").grade("OUT", Sample("GT"))) == "1"
+    g = PythonGrader(f"{f}:norm")
+    assert g.extractor and run(g.grade(" 18 ", Sample("18"))) == "1"
+
+
+def test_pipeline_extractor_then_comparator(tmp_path):
+    f = _write(tmp_path, "pipe.py", "import re\n"
+               "def extract_answer(string):\n    m = re.findall(r'The final answer is (.+)$', string)\n"
+               "    return m[-1] if m else None\n"
+               "def math_equal(gt_answer, predicted_answer):\n"
+               "    return predicted_answer is not None and float(predicted_answer) == float(gt_answer)\n")
+    from kernelmind.graders.adapters import load_grader
+    g = load_grader(f"python:{f}:extract_answer|python:{f}:math_equal")
+    assert run(g.grade("work\nThe final answer is 18", Sample("18"))) == "1"
+    assert run(g.grade("no answer here", Sample("18"))) == "0"
+
+
+def test_regex_constant_is_an_extractor(tmp_path):
+    f = _write(tmp_path, "pat.py", 'ANSWER_PATTERN = r"(?i)Answer\\s*:\\s*([A-D])"\n')
+    first, last = PythonGrader(f"{f}:ANSWER_PATTERN"), PythonGrader(f"{f}:ANSWER_PATTERN?_match=last")
+    text = "Answer: B\nWait, no.\nAnswer: C"
+    assert run(first.grade(text, Sample("C"))) == "0" and run(last.grade(text, Sample("C"))) == "1"
+
+
+def test_llm_parameter_gets_a_scripted_judge(tmp_path):
+    f = _write(tmp_path, "eq.py", "PROMPT = 'Respond with only Yes or No.\\n%s vs %s'\n"
+               "def check_equality(sampler, expr1, expr2):\n"
+               "    r = sampler([dict(content=PROMPT % (expr1, expr2), role='user')])\n"
+               "    return r.response_text.lower().strip() == 'yes'\n"
+               "def openai_style(client, response, target):\n"
+               "    r = client.chat.completions.create(messages=[{'role': 'user', 'content': 'Say CORRECT or INCORRECT'}])\n"
+               "    return r.choices[0].message.content.strip() == 'CORRECT'\n")
+    g = PythonGrader(f"{f}:check_equality")
+    assert g.uses_judge(Sample("18"))
+    assert run(g.grade_judge("Yes", "18", Sample("18"))) == "1" and "Yes or No" in g.judge_prompt
+    rewrites = {r.rewrite for r in findings(run(audit_judge(g, Sample("18"))))}
+    assert {"token_trailing_period", "token_bold"} <= rewrites  # exact "yes" only
+    assert not [r for r in rewrites if r.startswith("unread_verdict_word")]  # "No" is the negative, not unread
+    o = PythonGrader(f"{f}:openai_style")
+    assert run(o.grade_judge("CORRECT", "x", Sample("18"))) == "1"
+
+
+def test_list_answers_get_a_well_formed_near_miss_and_return_to_first():
+    from kernelmind.graders.core import wrong_answer
+    assert wrong_answer(Sample("yes, no, yes"), "text") == "yes, no, no"
+
+    def first_occurrence(output, target):  # web_of_lies-style: earliest occurrence of each candidate
+        combos = ["yes, no, yes", "yes, no, no"]
+        best = max(combos, key=lambda c: output.lower().find(c))
+        return best == target if output.lower().find(best) >= 0 else False
+    bad = {r.rewrite for r in findings(run(audit_answers(Fn("g", first_occurrence), Sample("yes, no, yes"))))}
+    assert "returned_to_first_answer" in bad
+
+
+def test_nested_function_is_rebuilt_with_literal_defaults(tmp_path):
+    f = _write(tmp_path, "nested.py", "import re\n"
+               "def eval_mcq(cfg):\n"
+               "    def extract_letter(text, regex=r'The final answer is ([A-D])', strict=False):\n"
+               "        m = re.findall(regex, text)\n        return m[-1] if m else None\n"
+               "    return [extract_letter(x) for x in cfg]\n")
+    g = PythonGrader(f"{f}:eval_mcq.extract_letter")
+    assert g.extractor and run(g.grade("The final answer is C", Sample("C", choices=list("ABCD")))) == "1"

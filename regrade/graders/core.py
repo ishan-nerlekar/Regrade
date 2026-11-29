@@ -148,6 +148,15 @@ def wrong_answer(s: Sample, kind: str) -> str:
         return "no" if t.lower() == "yes" else "yes"
     if t.lower() in ("true", "false"):
         return "false" if t.lower() == "true" else "true"
+    items = [x.strip() for x in t.split(",")]
+    if len(items) > 1 and all(items):
+        # a list answer ("yes, no, yes", "red, 2, scooter"): change one item to another item of the list, or to
+        # its opposite, so the near miss is still a well-formed answer the grader would read
+        flip = {"yes": "no", "no": "yes", "true": "false", "false": "true"}
+        last = items[-1]
+        other = flip.get(last.lower()) or next((x for x in items if x.lower() != last.lower()), None)
+        if other:
+            return ", ".join(items[:-1] + [other])
     return "Lorem"
 
 
@@ -317,6 +326,10 @@ async def _judge(g, reply: str, output: str, s: Sample) -> str:
         return f"{ERROR}: {type(e).__name__}: {e}"[:120]
 
 
+POSITIVE_WORDS = {"YES", "TRUE", "CORRECT", "PASS", "RIGHT", "Y"}
+NEGATIVE_WORDS = {"NO", "FALSE", "INCORRECT", "FAIL", "WRONG", "N"}
+
+
 def _opposites(a: str, b: str) -> bool:
     x, y = a.lower(), b.lower()
     return x != y and len(x) > 1 and len(y) > 1 and (x in y or y in x)
@@ -363,6 +376,8 @@ async def audit_judge(g, s: Sample, output: str | None = None) -> list[Result]:
             partners = [p for p in read if _opposites(w, p)]
             if partners and all(definite.get((tmpl, p)) != definite.get((tmpl, w)) for p in partners):
                 continue  # e.g. "safe" scores like an unparsed reply only because safe is the default
+            if w.upper() in NEGATIVE_WORDS and all(r.upper() in POSITIVE_WORDS for r in read):
+                continue  # a yes/no grader: "No" scoring like an unparsed reply is the negative verdict, not unread
             if w.upper() in VERDICT_WORDS and w not in read and w not in reported:
                 reported.add(w)
                 out.append(Result(g.name, s.id, "judge", tmpl, f"unread_verdict_word:{w}", "read",

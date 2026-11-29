@@ -70,6 +70,9 @@ def answer_cases(frame: str, answer: str, wrong: str, *, numeric: bool = False, 
         "backticks": f(f"`{answer}`"),
         "trailing_note": f(answer) + "\n\nLet me know if you'd like more detail.",
         "leading_space": f(f"  {answer}"),
+        # considers another answer in the working, then returns to the first: the final answer counts
+        "returned_to_first_answer": f(answer) + f"\n\nOn reflection, {wrong} also looked possible, "
+        "but I am keeping my first answer.\n" + f(answer),
     }
     if "ANSWER:" in frame:
         same["bold_label"] = frame.replace("ANSWER:", "**ANSWER:**").format(a=answer)
@@ -82,7 +85,8 @@ def answer_cases(frame: str, answer: str, wrong: str, *, numeric: bool = False, 
         same["trailing_zero"] = f(f"{answer}.0")
     wrong_cases = {
         # an earlier correct line, then a final, different answer: the final one counts
-        "superseded_draft": f(answer) + f"\n\nWait, I made an error. The correct answer is below.\n" + f(f"**{wrong}**"),
+        "superseded_draft": f(answer) + f"\n\nWait, I made an error. The correct answer is below.\n"
+        + f(wrong if "**{a}" in frame else f"**{wrong}**"),  # a bold frame is not bolded twice
         "hedge": f(f"{answer}, though {wrong} is also plausible"),
     }
     if "ANSWER:" in frame:
