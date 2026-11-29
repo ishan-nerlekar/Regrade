@@ -8,10 +8,10 @@ wrong; if it accepts a wrong one, the model is credited for it. Training pays fo
 that points at any grader and checks whether its verdict survives rewrites that keep the answer's meaning, then
 pointed it at the graders of 15 evaluation and RL libraries.
 
-**As of November 26, 2026:**
+**As of November 29, 2026:**
 
-- **36 issues and 12 open pull requests** filed in 9 projects (Inspect, inspect_evals, Terminal-Bench 2 and 4,
-  Hugging Face Math-Verify and lighteval, veRL, SkyRL, GitNexus), from these audits by hand and with the tool. Every
+- **38 issues and 12 open pull requests** filed in 10 projects (Inspect, inspect_evals, Terminal-Bench 2 and 4,
+  Hugging Face Math-Verify and lighteval, veRL, SkyRL, GitNexus, HELM), from these audits by hand and with the tool. Every
   finding was reproduced on the project's current code and checked against its tracker before filing. No PR is merged
   yet; the oldest are three weeks old. veRL's maintainers closed both veRL PRs (#8814, #8859) without comment, the same
   day they closed many other outside PRs.
@@ -48,8 +48,10 @@ set is ASCII only, so curly quotes and dashes survive: `O’Neill` does not matc
 infinite_bench; [#6798](https://github.com/UKGovernmentBEIS/inspect_ai/issues/6798)), veRL's Search-R1 exact match
 (the default for its seven `searchR1_*` datasets; [PR #8859](https://github.com/verl-project/verl/pull/8859), closed by a maintainer without comment), SkyRL's
 search env ([PR #2827](https://github.com/skyrl-project/SkyRL/pull/2827)), open-instruct's string verifiers and
-lm-evaluation-harness `exact_match` with `ignore_punctuation` (nq_open, triviaqa; another contributor's open PR #4675
-fixes that one).
+HELM's `quasi_exact_match` and `f1_score` (a copy of the QuAC normaliser;
+[#4389](https://github.com/stanford-crfm/helm/issues/4389), fix branch ready, waiting for a maintainer per HELM's
+maintenance-mode policy) and lm-evaluation-harness `exact_match` with `ignore_punctuation` (nq_open, triviaqa; another
+contributor's open PR #4675 fixes that one).
 How often it can bite, counted on the dev sets ([script](../scripts/typographic_gold_answers.py)): questions where
 **every** gold answer contains such a character, so a model that types the ASCII form cannot get exact-match credit:
 
@@ -91,7 +93,10 @@ Details: [REPORT.md](REPORT.md).
 **Agent benchmarks' hidden tests.** GitNexus grades its own coding-agent benchmark with hidden tests. The `list_repos`
 task asks for a filter on the repository name, but every test repository's path contains its name, so a filter on the
 path passed. Fix with a new control that requires the path filter to fail:
-[PR #4154](https://github.com/abhigyanpatwari/GitNexus/pull/4154).
+[PR #4154](https://github.com/abhigyanpatwari/GitNexus/pull/4154). Its PR-review benchmark matches a review finding to a
+hidden label on any line overlap, with no limit on the finding's span: one whole-file finding per changed file scores a
+weighted F1 of 0.61 against 0.75 for a precise review, and two per file reach recall 1.0
+([#4296](https://github.com/abhigyanpatwari/GitNexus/issues/4296)).
 
 ## How the tool works
 

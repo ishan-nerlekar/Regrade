@@ -149,6 +149,7 @@ kernelmind grader-audit --grader "python:verl/verl/utils/reward_score/search_r1_
 | veRL Search-R1 exact match (default for the `searchR1_*` data sources), and `subem` | curly apostrophe, curly quotes, en dash |
 | SkyRL `search` env (a copy of the same scorer) | the same |
 | open-instruct `StringMatcherVerifier`, `F1Verifier` | the same |
+| HELM `quasi_exact_match`, `f1_score` (a copy of the QuAC normaliser) | curly quotes, apostrophe, en dash, Unicode hyphen; filed as [stanford-crfm/helm#4389](https://github.com/stanford-crfm/helm/issues/4389) (Nov 29) |
 | lm-eval `exact_match` with `ignore_punctuation` (nq_open, triviaqa) | curly quotes, apostrophe, en dash, nbsp; already PR'd by another contributor (#4675) |
 
 None of these is in the projects' trackers (Nov 26). Fix branches (drop Unicode punctuation, category `P*`, as well;
