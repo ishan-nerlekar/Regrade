@@ -314,3 +314,39 @@ def test_nested_function_is_rebuilt_with_literal_defaults(tmp_path):
                "    return [extract_letter(x) for x in cfg]\n")
     g = PythonGrader(f"{f}:eval_mcq.extract_letter")
     assert g.extractor and run(g.grade("The final answer is C", Sample("C", choices=list("ABCD")))) == "1"
+
+
+def test_judge_reply_parser_is_audited_with_its_prompt(tmp_path):
+    _write(tmp_path, "prompts.py", "PROMPT = 'Output your final verdict: [[A>B]], [[A=B]] or [[B>A]].'\n")
+    f = _write(tmp_path, "parse.py", "import re\n"
+               "def get_score(judgment, patterns):\n"
+               "    for p in patterns:\n"
+               "        m = re.findall(p, judgment.upper())\n"
+               "        if m:\n            return m[-1]\n    return None\n")
+    g = PythonGrader(f"{f}:get_score?patterns=[\"\\\\[\\\\[([AB<>=]+)\\\\]\\\\]\"]"
+                     f"&_judge_prompt={tmp_path / 'prompts.py'}:PROMPT")
+    s = Sample("A>B")
+    assert g.uses_judge(s) and "[[A>B]]" in g.judge_prompt
+    assert run(g.grade_judge("My final verdict is [[B>A]]", None, s)) == "B>A"
+    rewrites = {r.rewrite for r in findings(run(audit_judge(g, s)))}
+    assert not [r for r in rewrites if r.startswith("token_trailing_period") or r == "token_bold"]
+
+
+def test_revised_judge_verdict_counts_the_last_one(tmp_path):
+    f = _write(tmp_path, "mt.py", "import re\nfirst = re.compile(r'\\[\\[(\\d+)\\]\\]')\n"
+               "def last(judgment):\n    m = re.findall(r'\\[\\[(\\d+)\\]\\]', judgment)\n    return m[-1] if m else None\n")
+    prompt = "Rate the answer from 1 to 10, strictly in this format: [[rating]], for example: Rating: [[5]]"
+    bad = PythonGrader(f"{f}:first?_judge_prompt={prompt}")
+    good = PythonGrader(f"{f}:last?_judge_prompt={prompt}")
+    s = Sample("8")
+    assert "revised_verdict" in {r.rewrite for r in findings(run(audit_judge(bad, s)))}
+    assert "revised_verdict" not in {r.rewrite for r in findings(run(audit_judge(good, s)))}
+
+
+def test_output_template_and_library_named_like_a_subpackage(tmp_path):
+    _write(tmp_path, "proj/proj/__init__.py", "")
+    _write(tmp_path, "proj/proj/json/__init__.py", "")  # a subpackage named like a library
+    f = _write(tmp_path, "proj/proj/json/score.py", "import json\n"
+               "def post(judgement):\n    return json.loads(judgement['prediction'])['score']\n")
+    g = PythonGrader(f'{f}:post?_output={{"prediction": "{{o}}"}}')
+    assert run(g.grade('{"score": 18}', Sample("18"))) == "1"

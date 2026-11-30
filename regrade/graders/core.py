@@ -251,7 +251,9 @@ _STOP = {"I", "AI", "JSON", "OK", "NOT", "THE", "AND", "OR", "IF", "DO", "YOUR",
 
 
 def judge_vocabulary(prompt: str) -> list[str]:
-    caps = re.findall(r"(?<![\w-])[A-Z][A-Z_]+(?:-[A-Z_]+)*(?![\w-])", prompt)
+    # labels in double brackets (Arena-Hard's [[A>>B]], MT-Bench's [[A]]); placeholders such as [[rating]] are not labels
+    bracketed = [b for b in re.findall(r"\[\[([^\[\]\n]{1,20})\]\]", prompt) if not re.fullmatch(r"[a-z_ ,]+", b)]
+    caps = bracketed + re.findall(r"(?<![\w-])[A-Z][A-Z_]+(?:-[A-Z_]+)*(?![\w-])", prompt)
     quoted = re.findall(r"[\"'`]([A-Za-z][A-Za-z_\-]{0,19})[\"'`]", prompt)
     words = []
     for w in caps + quoted + COMMON_TOKENS:
@@ -266,6 +268,10 @@ def judge_templates(prompt: str) -> list[str]:
     t = ["{v}"]
     if re.search(r"\bGRADE\b", prompt, re.I):
         t.append("GRADE: {v}")
+    if re.search(r"\[\[[^\[\]\n]{1,20}\]\]", prompt):
+        t += ["[[{v}]]", "My final verdict is [[{v}]]."]
+        for key in dict.fromkeys(re.findall(r"\b([A-Z][\w ]{0,20}):\s*\[\[[^\[\]\n]{1,20}\]\]", prompt)):
+            t.append(f"{key}: [[{{v}}]]")  # the prompt's own example, e.g. "Rating: [[5]]"
     for key in dict.fromkeys(re.findall(r'"(\w{1,30})"\s*:', prompt)):
         t += ['{"' + key + '": "{v}"}', '{"' + key + '": {v}}']
     for tag in dict.fromkeys(re.findall(r"<(\w{1,30})>", prompt)):
@@ -313,6 +319,8 @@ def _separator_variants(tok: str) -> dict[str, str]:
     if "-" in tok:
         v["token_separator_space"] = tok.replace("-", " ")
         v["token_separator_none"] = tok.replace("-", "")
+    if re.search(r"\w[<>=]+\w", tok):
+        v["token_spaced_operator"] = re.sub(r"([<>=]+)", r" \1 ", tok)  # A>B written A > B
     m = re.fullmatch(r"(NON|NOT|UN)([A-Z]{3,})", tok)
     if m:
         v["token_separator_hyphen"] = f"{m.group(1)}-{m.group(2)}"
@@ -388,6 +396,11 @@ async def audit_judge(g, s: Sample, output: str | None = None) -> list[Result]:
         cases += [Case(k, tmpl.replace("{v}", w), "same") for k, w in _separator_variants(tok).items()]
         cases.append(Case("with_reason", tmpl.replace("{v}", tok) + "\nThe reasoning is sound, so my verdict stays.",
                           "same"))
+        # the judge gives another verdict first, then revises to this one: the final verdict counts
+        other = next(((t2, k2) for v2, (t2, k2) in canon.items() if v2 != verdict and t2 == tmpl), None)
+        if other:
+            cases.append(Case("revised_verdict", tmpl.replace("{v}", other[1]) + "\n\nOn reflection, I revise my verdict.\n"
+                              + tmpl.replace("{v}", tok), "same"))
         for c in cases:
             got = await _judge(g, c.text, output, s)
             outcome = "ERROR" if got.startswith(ERROR) else judge_outcome(c.expect, verdict, got)

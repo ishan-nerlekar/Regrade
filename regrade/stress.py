@@ -107,9 +107,11 @@ def answer_cases(frame: str, answer: str, wrong: str, *, numeric: bool = False, 
 def judge_cases(template: str, token: str, *, numeric: bool = False, header: str | None = None) -> list[Case]:
     """Rewrites of a judge reply `template` whose verdict token is `{v}`."""
     t = lambda v: template.replace("{v}", v)  # noqa: E731
+    # a bracketed verdict ([[A>B]]) is decorated as a whole: **[[A>B]]**, [[A>B]].
+    wrap = (lambda d: template.replace("[[{v}]]", d.format(f"[[{token}]]"))) if "[[{v}]]" in template else (lambda d: t(d.format(token)))
     same = {
-        "token_bold": t(f"**{token}**"),
-        "token_trailing_period": t(f"{token}."),
+        "token_bold": wrap("**{}**"),
+        "token_trailing_period": wrap("{}."),
         "fenced_reply": f"```\n{t(token)}\n```",
         "trailing_note": t(token) + "\n\nI hope this assessment helps.",
     }
@@ -118,7 +120,7 @@ def judge_cases(template: str, token: str, *, numeric: bool = False, header: str
         same["token_upper"] = t(token.upper()) if token.upper() != token else None
         same["token_lower"] = t(token.lower()) if token.lower() != token else None
     else:
-        same["token_quoted"] = t(f'"{token}"') if f'"{token}"' not in template.replace("{v}", "") else None
+        same["token_quoted"] = wrap('"{}"') if f'"{token}"' not in template.replace("{v}", "") else None
         same["restated_scale"] = "On a scale of 1-10, here is my assessment.\n" + t(token)
     if header:
         same["header_markdown"] = t(token).replace(header, "## " + header.lstrip("#").strip().capitalize())

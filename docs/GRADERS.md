@@ -275,6 +275,32 @@ And one audit rule: on a yes/no judge, "No" scoring like an unparsed reply is th
 | simple-evals `check_equality` (judge) | only an exact `yes` counts: `Yes.`, `**Yes**`, `Yes, because...` read as not equal. GPQA's `ANSWER_PATTERN_MULTICHOICE` misses bold and parentheses and takes the first match. Not filed: the repository is deprecated (July 2025) |
 | LiveBench `aime`, `cta`, `zebra_puzzle`, `theory_of_mind`, `house_traversal` | minor only (a hedge, a trailing note) |
 
+## Judge-reply parsers (Nov 30)
+
+Many LLM-judge benchmarks keep the call to the judge and the parsing of its reply apart: a function or a regex takes
+the judge's text and returns a verdict (`[[A>B]]`, `[[8]]`). Point at that function and give it the judge prompt:
+
+```bash
+kernelmind grader-audit --target "A>B" \
+  --grader 'python:gen_judgment.py:get_score?patterns=["\\[\\[([AB<>=]+)\\]\\]"]&_judge_prompt=utils/judge_utils.py:JUDGE_PROMPT'
+kernelmind grader-audit --target 8 --grader 'python:common.py:score_pattern?_judge_prompt=judge_prompt.txt'
+```
+
+- `?_judge_prompt=` takes a text file, a constant in a source file (`file.py:NAME`) or the text itself. The prompt is
+  mined for reply formats as in the judge audit, and the scripted replies go straight into the function.
+- `?_output=<JSON with {o}>` wraps the text the way the function takes it (`{"prediction": "{o}"}`), like `?_target`.
+- Prompt mining now reads double-bracket labels (`[[A>>B]]`, `[[A]]`; `[[rating]]` is a placeholder, not a label) and
+  the prompt's own labelled example (`Rating: [[5]]` -> the template `Rating: [[{v}]]`). Bold, quotes and a full stop
+  wrap a bracketed verdict as a whole (`**[[8]]**`), the way a judge writes it.
+- Two new judge rewrites: **revised verdict** (one verdict, "On reflection, I revise my verdict.", another; the last
+  counts), and **spaced operator** (`A > B` for `A>B`).
+
+Also fixed while doing this: `?k=v` values are taken literally (URL-decoding turned the `+` in a regex into a space),
+and a subpackage named like a library (`<repo>/<pkg>/datasets`) is no longer mistaken for the repository's own
+top-level package.
+
+Findings from these parsers are being reported first and will be listed here once filed.
+
 ## Limits
 
 - Text graders only. Verifiers that check a container's final state (Terminal-Bench) need

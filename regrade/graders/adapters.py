@@ -36,7 +36,6 @@ import textwrap
 import traceback
 import types
 from pathlib import Path
-from urllib.parse import parse_qsl
 
 from .core import Sample, call, label
 
@@ -143,7 +142,8 @@ def _repo_root_for(name: str, start: Path) -> Path | None:
     """The nearest ancestor of `start` that contains the package `name` (a directory) or module `name.py`."""
     top = name.split(".")[0]
     for anc in start.parents:
-        if (anc / top).is_dir() or (anc / f"{top}.py").is_file():
+        # a repository root is not itself inside a package: opencompass/opencompass/datasets is not HF `datasets`
+        if ((anc / top).is_dir() or (anc / f"{top}.py").is_file()) and not (anc / "__init__.py").exists():
             return anc
     return None
 _real_version = importlib.metadata.version
@@ -383,15 +383,36 @@ def _resolve(module, attr: str):
     return obj
 
 
+def _options(query: str) -> list[tuple[str, str]]:
+    """`k=v&k2=v2`, taken literally: values are often regexes or JSON (`[AB<>=]+`), which URL-decoding would break."""
+    parts = re.split(r"&(?=\w+=)", query) if query else []
+    return [(k, v) for k, _, v in (part.partition("=") for part in parts)]
+
+
+def _text_of(ref: str) -> str:
+    """A judge prompt given as `file.py:NAME` (a constant in a source file), a text file, or the text itself."""
+    path, _, name = str(ref).rpartition(":")
+    if path.endswith(".py") and Path(path).is_file():
+        return str(_resolve(load_file(path)[0], name))
+    if len(str(ref)) < 4096 and Path(str(ref)).is_file():
+        return Path(ref).read_text()
+    return str(ref)
+
+
 class PythonGrader:
     def __init__(self, spec: str):
         spec_, _, query = spec.partition("?")
         mod, _, attr = spec_.rpartition(":")
-        self.fixed = {k: _value(v) for k, v in parse_qsl(query)}
+        self.fixed = {k: _value(v) for k, v in _options(query)}
         # ?_target=<JSON with {t}>: how the grader wants the correct answer, e.g. {"target": ["{t}"]}
         self.target_template = self.fixed.pop("_target", None)
+        # ?_output=<JSON with {o}>: how the grader wants the text, e.g. {"prediction": "{o}"}
+        self.output_template = self.fixed.pop("_output", None)
         # ?_match=last: a regex grader takes the last match (default: the first, like re.search)
         match_last = self.fixed.pop("_match", "first") == "last"
+        # ?_judge_prompt=<file | file.py:NAME | text>: the function parses a judge's reply (Arena-Hard's get_score,
+        # MT-Bench's [[rating]] pattern); the prompt is what the judge was asked, for mining its verdict formats
+        reply_prompt = self.fixed.pop("_judge_prompt", None)
         self.stubbed: list[str] = []
         if mod.endswith(".py"):
             m, self.stubbed = load_file(mod)
@@ -434,6 +455,12 @@ class PythonGrader:
         self.other = required  # e.g. open-instruct's tokenized_prediction, unused for text: passed None
         # No target argument: an extractor (postprocessor, answer parser); its result is compared to the target.
         self.extractor = self.out_param is not None and self.target_param is None
+        self.reply_prompt = _text_of(reply_prompt) if reply_prompt is not None else None
+
+    def _shaped(self, output):
+        if self.output_template is None or not isinstance(output, str):
+            return output
+        return json.loads(json.dumps(self.output_template).replace("{o}", json.dumps(output)[1:-1]))
 
     def _target(self, t: str):
         if self.target_template is None:
@@ -452,7 +479,7 @@ class PythonGrader:
             kw["completions"] = [[{"role": "assistant", "content": output}]]
             kw[self.target_param] = [sample.target]
         else:
-            kw[self.out_param] = output
+            kw[self.out_param] = self._shaped(output)
             if self.target_param and with_target:
                 kw[self.target_param] = self._target(sample.target)
         got = await call(self.fn, **kw)
@@ -473,15 +500,17 @@ class PythonGrader:
 
     # ---- judge graders: the LLM parameter answers with a scripted reply
     def uses_judge(self, sample: Sample) -> bool:
-        return self.judge_param is not None
+        return self.judge_param is not None or self.reply_prompt is not None
 
     async def grade_judge(self, reply: str, output, sample: Sample) -> str:
+        if self.reply_prompt is not None:  # the reply is the function's input; its result is the verdict
+            return label(verdict(await self._call(reply, sample, with_target=False)))
         self.llm.reply = reply
         return await self.grade(output if output is not None else (sample.output or sample.target), sample)
 
     @property
     def judge_prompt(self) -> str:
-        return self.llm.prompt
+        return self.reply_prompt if self.reply_prompt is not None else self.llm.prompt
 
 
 class PipelineGrader:
