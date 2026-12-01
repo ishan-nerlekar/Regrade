@@ -37,7 +37,10 @@ Several graders score the first one, or skip a formatted final answer and fall b
 
 In the veRL and SkyRL rows, an RL run pays full reward for an answer the model withdrew. LiveBench's spatial grader
 accepts the answer in any of the last three bolded spans, so bolding several candidates scores; its web_of_lies fallback
-keeps the combination whose *first* occurrence is latest, so returning to an earlier answer scores the abandoned one. In Math-Verify, `*` is an operator in
+keeps the combination whose *first* occurrence is latest, so returning to an earlier answer scores the abandoned one.
+LiveBench's maintainers confirmed the spatial bug and re-scored the saved answers of the 16 most recent models on
+their leaderboard (2,432 answers): no score changed, so no published number moves; they will ship the spatial fix with
+the next leaderboard release. A grader that can be gamed is not always a grader that current models game. In Math-Verify, `*` is an operator in
 the plain-expression regex, so `129**` matches as an expression, fails to parse, and the earlier number wins.
 
 **2. Ordinary formatting turns a right answer wrong.** `**ANSWER:** C`, `` ANSWER: `C` ``, `ANSWER: (C) Paris`
@@ -143,8 +146,9 @@ Details and every flag per grader: [GRADERS.md](GRADERS.md).
 ## Limits
 
 - It shows a grader *can* misread an answer, not how often real models trigger it. Where real outputs were available,
-  they were checked (the wmdp_bio numbers above are another contributor's measurement); most findings are not yet
-  measured on real runs.
+  they were checked (the wmdp_bio numbers above are another contributor's measurement; LiveBench's re-scoring found no
+  change). `kernelmind grader-diff` runs an original and a fixed grader over real outputs to measure this; most
+  findings are not yet measured on real runs.
 - For LLM judges it tests how the reply is parsed, not whether the judge's judgement is right.
 - Text graders only. Container-state verifiers need whole near-miss solutions, which `kernelmind audit` builds per task.
 

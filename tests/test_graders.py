@@ -350,3 +350,27 @@ def test_output_template_and_library_named_like_a_subpackage(tmp_path):
                "def post(judgement):\n    return json.loads(judgement['prediction'])['score']\n")
     g = PythonGrader(f'{f}:post?_output={{"prediction": "{{o}}"}}')
     assert run(g.grade('{"score": 18}', Sample("18"))) == "1"
+
+
+def test_grader_diff_counts_changed_verdicts_on_real_outputs(tmp_path):
+    import json as _json
+    from kernelmind.graders.adapters import load_grader
+    from kernelmind.graders.diff import diff, field
+    f = _write(tmp_path, "g.py", "import re\n"
+               "def first(response, target):\n    m = re.findall(r'#### (\\d+)', response)\n    return bool(m) and m[0] == target\n"
+               "def last(response, target):\n    m = re.findall(r'#### (\\d+)', response)\n    return bool(m) and m[-1] == target\n"
+               "def parse(judgment):\n    m = re.findall(r'\\[\\[(\\d+)\\]\\]', judgment)\n    return m[0] if m else None\n"
+               "def parse_last(judgment):\n    m = re.findall(r'\\[\\[(\\d+)\\]\\]', judgment)\n    return m[-1] if m else None\n")
+    rows = [{"r": {"text": "#### 18"}, "gt": "18"},
+            {"r": {"text": "#### 3\nWait.\n#### 18"}, "gt": "18"},
+            {"r": {"text": "no answer"}, "gt": "18"}]
+    assert field(rows[1], "r.text").endswith("18") and field({"a": [1, 2]}, "a.-1") == 2
+    res = run(diff(load_grader(f"python:{f}:first"), load_grader(f"python:{f}:last"), rows, "r.text", "gt"))
+    assert res["rows"] == 3 and res["changed"] == 1 and res["transitions"] == [{"a": "0", "b": "1", "count": 1}]
+    judged = [{"j": "Rating: [[3]] ... revised: Rating: [[7]]"}, {"j": "Rating: [[5]]"}]
+    res = run(diff(load_grader(f"python:{f}:parse"), load_grader(f"python:{f}:parse_last"), judged, "j", None))
+    assert res["changed"] == 1 and res["transitions"][0] == {"a": "3", "b": "7", "count": 1}
+    p = tmp_path / "d.jsonl"; p.write_text("\n".join(_json.dumps(r) for r in rows))
+    from kernelmind.cli import main
+    assert main(["grader-diff", "--a", f"python:{f}:first", "--b", f"python:{f}:last", "--data", str(p),
+                 "--output-field", "r.text", "--target-field", "gt"]) == 0

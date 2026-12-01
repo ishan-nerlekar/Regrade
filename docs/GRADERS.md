@@ -301,10 +301,27 @@ top-level package.
 
 Findings from these parsers are being reported first and will be listed here once filed.
 
+## How often it bites: grader-diff (Dec 1)
+
+A finding says a grader *can* misread an answer. Whether it matters depends on how often real outputs hit the case:
+LiveBench's maintainers re-scored 2,432 recent answers after the spatial report and no score changed. `grader-diff`
+runs two graders, typically the original and the fix, over the same real outputs and counts the verdicts that differ:
+
+```bash
+kernelmind grader-diff --data outputs.jsonl --output-field response --target-field answer \
+  --a python:repo/grader.py:score --b python:fixed/grader.py:score --out results/diff
+```
+
+- Field paths are dotted, with list indexes (`choices.0.turns.-1`).
+- `--target-field ''` compares raw verdicts, for judge-reply parsers fed published judgments.
+- It reports the count and share of changed verdicts, each transition (`0 -> 1`, `None -> 8.0`), and example rows. A
+  row that errors is counted, not fatal.
+
 ## Limits
 
 - Text graders only. Verifiers that check a container's final state (Terminal-Bench) need
   state rewrites, which `kernelmind audit` covers by hand-built near-miss solutions instead.
-- It shows a grader *can* break, not how often; `kernelmind rescore` on real logs measures that.
+- It shows a grader *can* break, not how often; `kernelmind rescore` (Inspect logs) and `kernelmind grader-diff`
+  (any JSONL of outputs) measure that.
 - For LLM judges it tests how the reply is read, not whether the judgement is right.
 - Synthetic samples miss scorers that read sample metadata; point `--log` at a real log for those.
