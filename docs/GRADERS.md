@@ -299,7 +299,13 @@ Also fixed while doing this: `?k=v` values are taken literally (URL-decoding tur
 and a subpackage named like a library (`<repo>/<pkg>/datasets`) is no longer mistaken for the repository's own
 top-level package.
 
-Findings from these parsers are being reported first and will be listed here once filed.
+**Shot at (Nov 30)**, checked by hand on each project's latest `main`:
+
+| Parser | Result |
+|---|---|
+| OpenCompass `post_process_mtbench` (and its summarizer copy) | needs the `Rating:` label: the bare `[[8]]` the prompt asks for, `**Rating:** [[8]]` and `Rating: **[[8]]**` are dropped; the first rating wins. On the 5,440 published GPT-4 MT-Bench judgements, `grader-diff` of the current vs fixed parser: 35 (0.64%) dropped, mostly 10s, 9s and 1s. [open-compass/opencompass#2781](https://github.com/open-compass/opencompass/pull/2781) |
+| MT-Bench (FastChat) `one_score_pattern` | `revised_verdict`: the first `[[N]]` wins. Not filed: the repository is dormant (last commit June 2025) |
+| Arena-Hard `get_score` | only `[[A > B]]` with spaces is read as nothing (the battle is dropped); minor, not filed |
 
 ## How often it bites: grader-diff (Dec 1)
 

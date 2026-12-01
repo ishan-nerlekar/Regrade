@@ -8,10 +8,10 @@ wrong; if it accepts a wrong one, the model is credited for it. Training pays fo
 that points at any grader and checks whether its verdict survives rewrites that keep the answer's meaning, then
 pointed it at the graders of 15 evaluation and RL libraries.
 
-**As of November 29, 2026:**
+**As of December 1, 2026:**
 
-- **38 issues and 14 open pull requests** filed in 12 projects (Inspect, inspect_evals, Terminal-Bench 2 and 4,
-  Hugging Face Math-Verify and lighteval, veRL, SkyRL, GitNexus, HELM, LiveBench, NVIDIA NeMo-Skills), from these audits by hand and with the tool. Every
+- **38 issues and 15 open pull requests** filed in 13 projects (Inspect, inspect_evals, Terminal-Bench 2 and 4,
+  Hugging Face Math-Verify and lighteval, veRL, SkyRL, GitNexus, HELM, LiveBench, NVIDIA NeMo-Skills, OpenCompass), from these audits by hand and with the tool. Every
   finding was reproduced on the project's current code and checked against its tracker before filing. No PR is merged
   yet; the oldest are three weeks old. veRL's maintainers closed both veRL PRs (#8814, #8859) without comment, the same
   day they closed many other outside PRs.
@@ -87,6 +87,10 @@ instead of the expected header leaves the sample unscored (strong_reject
 [#2916](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2916)); the exact verdict word the prompt asks for read
 as "not attempted" (simpleqa_verified [#2887](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2887)). The
 tool audits these offline: every model call is answered with scripted replies mined from the judge's own prompt.
+OpenCompass's MT-Bench parser requires a `Rating:` label the prompt only shows as an example, so a judge that writes
+the requested `[[8]]` on its own, or bolds the label, is dropped; on the 5,440 published GPT-4 MT-Bench judgements it
+drops 35 (0.64%), mostly 10s, 9s and 1s ([PR #2781](https://github.com/open-compass/opencompass/pull/2781), measured with
+`grader-diff`).
 
 **5. Copies drift.** RL libraries copy each other's reward functions. SkyRL's GSM8K env is a copy of veRL's scorer
 from before veRL switched to the last answer in June 2025 (veRL #1630); the copy never got the fix. SkyRL's AIME env
