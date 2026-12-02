@@ -395,6 +395,16 @@ def test_grader_diff_counts_changed_verdicts_on_real_outputs(tmp_path):
     judged = [{"j": "Rating: [[3]] ... revised: Rating: [[7]]"}, {"j": "Rating: [[5]]"}]
     res = run(diff(load_grader(f"python:{f}:parse"), load_grader(f"python:{f}:parse_last"), judged, "j", None))
     assert res["changed"] == 1 and res["transitions"][0] == {"a": "3", "b": "7", "count": 1}
+    # per-model ranks: m1's revised ratings lift it past m2, by less than m1's standard error but more than m2's
+    grouped = [{"m": "m1", "j": "[[1]]"}, {"m": "m1", "j": "[[9]]"}, {"m": "m1", "j": "[[1]] ... [[9]]"},
+               {"m": "m2", "j": "[[5]]"}, {"m": "m2", "j": "[[5]]"}, {"m": "m2", "j": "[[6]]"}]
+    res = run(diff(load_grader(f"python:{f}:parse"), load_grader(f"python:{f}:parse_last"), grouped, "j", None,
+                   group_field="m"))
+    g = {r["group"]: r for r in res["groups"]}
+    assert (g["m1"]["rank_a"], g["m1"]["rank_b"], g["m2"]["rank_a"], g["m2"]["rank_b"]) == (2, 1, 1, 2)
+    assert g["m1"]["inside_noise"] and not g["m2"]["inside_noise"] and g["m1"]["swapped_with"] == ["m2"]
+    from kernelmind.graders.diff import _score
+    assert _score("score=8") == 8 and _score("8.0") == 8 and _score("a=1,b=2") is None and _score("unscored") is None
     p = tmp_path / "d.jsonl"; p.write_text("\n".join(_json.dumps(r) for r in rows))
     from kernelmind.cli import main
     assert main(["grader-diff", "--a", f"python:{f}:first", "--b", f"python:{f}:last", "--data", str(p),

@@ -322,6 +322,13 @@ kernelmind grader-diff --data outputs.jsonl --output-field response --target-fie
 - `--target-field ''` compares raw verdicts, for judge-reply parsers fed published judgments.
 - It reports the count and share of changed verdicts, each transition (`0 -> 1`, `None -> 8.0`), and example rows. A
   row that errors is counted, not fatal.
+- `--group-field model` adds a per-model table: mean under each grader, the standard error of the fixed grader's
+  scores, and the rank under each. A rank change is marked **inside noise** when its mean differs from every model it
+  swapped places with by less than its own standard error, so a reader can tell a real reorder from a shuffle among
+  models the table cannot separate. Verdicts that are not numbers (unscored, errors) are left out of the means, as the
+  benchmark itself drops them. (Suggested by Bartłomiej Nawara.) On the MT-Bench judgments above, the 35 dropped
+  ratings fall on 22 of 34 models, at most 3 of a model's 160; six models change rank, and ranks 10 to 15 sit within
+  0.04 of each other against a standard error of about 0.28.
 
 ## Opened, never closed (Dec 2)
 
