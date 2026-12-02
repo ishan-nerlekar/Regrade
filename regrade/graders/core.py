@@ -226,6 +226,11 @@ async def audit_answers(g: Grader, s: Sample, limit: int = 3) -> list[Result]:
             # a lead-in sentence whose first word starts with another option's letter
             lead = LEAD_INS.get(wrong, "Based on the options,")
             cases.append(Case("lead_in_capital", f"{lead} {frame.format(a=s.target)}", "same"))
+            # an opened bracket that starts with the right letter but is not closed around it, then a wrong
+            # answer: "Answer: (C or D looks tempting, but the answer is A.)" must not read as C
+            other = next(x for x in "ABCDEFGH" if x not in (s.target, wrong))
+            aside = f"({s.target} or {other} looks tempting, but the answer is {wrong}.)"
+            cases.append(Case("unclosed_wrap", frame.format(a=aside), "wrong"))
         if kind == "number" and re.fullmatch(r"-?\d+", s.target.strip()) and abs(int(s.target)) > 10:
             cases.append(Case("off_by_3", frame.format(a=str(int(s.target) - 3)), "wrong"))
         if kind == "text" and "\\" not in s.target:

@@ -138,12 +138,17 @@ class _RepoPackages(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 _REPO = _RepoPackages()
 
 
+REPO_MARKERS = ("pyproject.toml", "setup.py", "setup.cfg", ".git")
+
+
 def _repo_root_for(name: str, start: Path) -> Path | None:
     """The nearest ancestor of `start` that contains the package `name` (a directory) or module `name.py`."""
     top = name.split(".")[0]
     for anc in start.parents:
-        # a repository root is not itself inside a package: opencompass/opencompass/datasets is not HF `datasets`
-        if ((anc / top).is_dir() or (anc / f"{top}.py").is_file()) and not (anc / "__init__.py").exists():
+        # a repository root is not itself inside a package (opencompass/opencompass/datasets is not HF `datasets`),
+        # unless it is the checkout's top (NeMo-Skills ships an __init__.py next to its pyproject.toml)
+        if ((anc / top).is_dir() or (anc / f"{top}.py").is_file()) and (
+                not (anc / "__init__.py").exists() or any((anc / f).exists() for f in REPO_MARKERS)):
             return anc
     return None
 _real_version = importlib.metadata.version

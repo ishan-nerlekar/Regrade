@@ -1,6 +1,7 @@
 import asyncio
 import re
 
+from kernelmind.graders import adapters
 from kernelmind.graders.adapters import CommandGrader, PythonGrader
 from kernelmind.graders.core import (UNSCORED, Sample, audit, audit_answers, audit_judge, discover_frames,
                                      findings, judge_templates, judge_vocabulary, label, recall)
@@ -248,6 +249,30 @@ def test_repo_absolute_import_resolves_from_source_without_package_init(tmp_path
     assert run(g.grade("so **18**", Sample("18"))) == "1"
 
 
+def test_repo_root_with_init_next_to_pyproject_still_resolves(tmp_path):
+    # NeMo-Skills ships an __init__.py at the checkout's top, next to pyproject.toml
+    _write(tmp_path, "checkout/__init__.py", "")
+    _write(tmp_path, "checkout/pyproject.toml", "")
+    _write(tmp_path, "checkout/kmrepo_b/__init__.py", "raise RuntimeError('package __init__ must not run')\n")
+    _write(tmp_path, "checkout/kmrepo_b/util.py", "def strip(s):\n    return s.strip()\n")
+    f = _write(tmp_path, "checkout/kmrepo_b/evaluator/mcq.py", "from kmrepo_b.util import strip\n"
+               "def score(ground_truth, llm_answer):\n    return int(strip(llm_answer) == ground_truth)\n")
+    g = PythonGrader(f"{f}:score")
+    assert not g.stubbed
+    assert run(g.grade(" 18 ", Sample("18"))) == "1"
+
+
+def test_subpackage_named_like_a_library_is_not_the_repo(tmp_path):
+    # opencompass/opencompass/datasets: `import kmlib_c` means the installed library, not this subpackage
+    _write(tmp_path, "outer/__init__.py", "")
+    _write(tmp_path, "outer/kmlib_c/__init__.py", "")
+    f = _write(tmp_path, "outer/kmlib_c/task.py", "import kmlib_c_missing_lib as lib\n"
+               "def score(ground_truth, llm_answer):\n    return int(llm_answer.strip() == ground_truth)\n")
+    g = PythonGrader(f"{f}:score")
+    assert g.stubbed == ["kmlib_c_missing_lib"]
+    assert adapters._repo_root_for("kmlib_c", f) is None
+
+
 def test_argument_roles_from_name_words(tmp_path):
     f = _write(tmp_path, "nemo_like.py", "def math_equal(gt_answer, predicted_answer):\n"
                "    return gt_answer == 'GT' and predicted_answer == 'OUT'\n"
@@ -374,3 +399,18 @@ def test_grader_diff_counts_changed_verdicts_on_real_outputs(tmp_path):
     from kernelmind.cli import main
     assert main(["grader-diff", "--a", f"python:{f}:first", "--b", f"python:{f}:last", "--data", str(p),
                  "--output-field", "r.text", "--target-field", "gt"]) == 0
+
+
+def test_unclosed_wrap_catches_an_opened_bracket_read_as_the_letter(tmp_path):
+    # NeMo-Skills #1553 review: "Answer: (A common misconception ...)" read as A
+    loose = _write(tmp_path, "loose_mcq.py", "import re\n"
+                   "def extract(text):\n    m = re.findall(r'Answer:\\s*[(\\[]?\\s*([A-D])(?![a-zA-Z0-9])', text)\n"
+                   "    return m[-1] if m else None\n")
+    strict = _write(tmp_path, "strict_mcq.py", "import re\n"
+                    "def extract(text):\n    m = re.findall(r'Answer:\\s*(?:\\(([A-D])\\)|([A-D])(?![a-zA-Z0-9]))', text)\n"
+                    "    return next(x for x in m[-1] if x) if m else None\n")
+    s = Sample("C", choices=["A", "B", "C", "D"], frames=["Answer: {a}"])
+    found = {r.rewrite for r in run(audit_answers(PythonGrader(f"{loose}:extract"), s)) if r.outcome == "FLIP"}
+    assert "unclosed_wrap" in found
+    clean = {r.rewrite for r in run(audit_answers(PythonGrader(f"{strict}:extract"), s)) if r.outcome == "FLIP"}
+    assert "unclosed_wrap" not in clean

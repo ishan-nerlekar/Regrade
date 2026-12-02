@@ -323,6 +323,23 @@ kernelmind grader-diff --data outputs.jsonl --output-field response --target-fie
 - It reports the count and share of changed verdicts, each transition (`0 -> 1`, `None -> 8.0`), and example rows. A
   row that errors is counted, not fatal.
 
+## Opened, never closed (Dec 2)
+
+A review bot on [NVIDIA-NeMo/Skills#1553](https://github.com/NVIDIA-NeMo/Skills/pull/1553) found that letting `(`
+or `[` precede the answer letter also reads `Answer: (A common misconception is that C is correct.)` as A. The audit
+had no rewrite for that, so one was added for letter answers:
+
+- **unclosed wrap** (must not get credit): an opened bracket that starts with the right letter, then a wrong answer:
+  `Answer: (C or D looks tempting, but the answer is A.)`.
+
+Pointed at the PR's previous head, it flags the case with no NeMo-specific code; on the fixed head (a letter opened
+with `(`, `[` or a backtick must be closed the same way) it is gone. lm-evaluation-harness MMLU-Pro's
+`answer is \(?([A-J])\)?` also reads it as C: another face of its known first-match bug.
+
+Also fixed: NeMo-Skills keeps an `__init__.py` at the top of its checkout, so the Nov 30 rule "a repository root has no
+`__init__.py`" stubbed its whole package and every NeMo audit came back `NOFORMAT`. A directory with `pyproject.toml`,
+`setup.py`, `setup.cfg` or `.git` now counts as a repository root either way.
+
 ## Limits
 
 - Text graders only. Verifiers that check a container's final state (Terminal-Bench) need
