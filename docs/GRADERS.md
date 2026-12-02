@@ -110,7 +110,7 @@ project's tracker):
 |---|---|
 | veRL `math_dapo` (default for math/AIME data) | bold, full stop, whole-line bold, draft credit: already reported (veRL #8449, open PR #8450) |
 | veRL `gsm8k` strict | bold final answer skipped, so a withdrawn draft is rewarded: fixed in [verl-project/verl#8814](https://github.com/verl-project/verl/pull/8814) |
-| SkyRL `gsm8k` env (a copy of an older veRL scorer) | the **first** `#### N` is scored, so a withdrawn draft is rewarded and the correction gets 0, even without formatting; same formatting gaps as veRL. Fixed in [skyrl-project/SkyRL#2826](https://github.com/skyrl-project/SkyRL/pull/2826) |
+| SkyRL `gsm8k` env (a copy of an older veRL scorer) | the **first** `#### N` is scored, so a withdrawn draft is rewarded and the correction gets 0, even without formatting; same formatting gaps as veRL. Fix PR opened: [skyrl-project/SkyRL#2826](https://github.com/skyrl-project/SkyRL/pull/2826) |
 | SkyRL `aime` env (a copy of an older `math_dapo`) | the markdown gaps veRL has since fixed or is fixing |
 | OpenCompass `first_option_postprocess` | `ANSWER: **C**` read as `A` (from "Answer"): already reported (OpenCompass #2725, PR #2726) |
 | Prime Intellect `verifiers` `parse_judge_choice` (ReferenceJudge) | the last yes/no word wins: "Yes ... no discrepancies" reads as no. Already reported (#2737, PR #2774) |
@@ -212,7 +212,7 @@ Found by hand while checking these: two boxed answers, `\boxed{18} or \boxed{129
 the number 18129 (the reverse order gives the set {18, 129}). None of these is in Math-Verify's
 tracker as of Nov 20. The others are not confirmed as bugs (a hedge taking the first value may be by design).
 
-**Confirmed and fixed upstream (Nov 20).** The bold-answer bug comes from the plain-expression regex
+**Confirmed; fix PRs opened (Nov 20, not merged yet).** The bold-answer bug comes from the plain-expression regex
 treating `*` as an operator, so `129**` matches as an expression and fails to parse. lighteval carries
 its own copy of the same regex: with `any_match` it gives the same false credit, and with `first_match`
 (its Inspect `math_scorer`) even a lone `ANSWER: **129**` comes back as the string `129**` and is scored
@@ -266,9 +266,9 @@ And one audit rule: on a yes/no judge, "No" scoring like an unparsed reply is th
 
 | Grader | Result |
 |---|---|
-| LiveBench `spatial` (with `--frame '**{a}**'`) | any of the last three bold spans counts: bolding several candidates, or a withdrawn draft, gets full credit; `**3.**` scores 0. Fixed in [LiveBench/LiveBench#599](https://github.com/LiveBench/LiveBench/pull/599) |
+| LiveBench `spatial` (with `--frame '**{a}**'`) | any of the last three bold spans counts: bolding several candidates, or a withdrawn draft, gets full credit; `**3.**` scores 0. Fix PR opened: [LiveBench/LiveBench#599](https://github.com/LiveBench/LiveBench/pull/599) |
 | LiveBench `web_of_lies_v2`/`v3` | `returned_to_first_answer`: the plain-text fallback keeps the combination whose first occurrence is latest; the `<solution>` path is case- and space-sensitive (`Yes, No, Yes` = 0). Same PR |
-| NeMo-Skills `eval_mcq.extract_letter` (with `--frame 'Answer: {a}'`) | `Answer: **C**`, `(C)`, `` `C` ``, `[C]` read as no letter; a withdrawn earlier `Answer: X` is scored. Fixed in [NVIDIA-NeMo/Skills#1553](https://github.com/NVIDIA-NeMo/Skills/pull/1553) |
+| NeMo-Skills `eval_mcq.extract_letter` (with `--frame 'Answer: {a}'`) | `Answer: **C**`, `(C)`, `` `C` ``, `[C]` read as no letter; a withdrawn earlier `Answer: X` is scored. Fix PR opened: [NVIDIA-NeMo/Skills#1553](https://github.com/NVIDIA-NeMo/Skills/pull/1553) |
 | NeMo-Skills `extract_answer\|math_equal` (default, boxed) | clean |
 | NeMo-Skills `extract_answer?relaxed=true` | `The final answer is (.+)$` has no `re.MULTILINE`: text after that line, bold or backticks lose the answer (noted in #1553; it is a fallback in practice) |
 | Qwen2.5-Math `extract_answer\|math_equal` (`data_name="math"`) | clean (42 cases; run on a Mac with its LaTeX dependencies installed) |
