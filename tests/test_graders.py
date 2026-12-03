@@ -424,3 +424,18 @@ def test_unclosed_wrap_catches_an_opened_bracket_read_as_the_letter(tmp_path):
     assert "unclosed_wrap" in found
     clean = {r.rewrite for r in run(audit_answers(PythonGrader(f"{strict}:extract"), s)) if r.outcome == "FLIP"}
     assert "unclosed_wrap" not in clean
+
+
+def test_json_prompt_with_several_keys_puts_the_verdict_in_the_value_slot():
+    from kernelmind.graders.core import judge_templates
+    t = judge_templates('Reply in JSON: {"strengths": "[...]", "weaknesses": "[...]", "score": "[1~10]"}')
+    assert '{"score": "{v}"}' in t and not any('"strengths"' in x for x in t)
+
+
+def test_answer_word_lead_in_catches_a_first_letter_read_as_the_option(tmp_path):
+    # MMLU-Pro #84: "The answer is Boron, which is option (C)" read as B
+    f = _write(tmp_path, "mmlu_pro_like.py", "import re\n"
+               "def extract(text):\n    m = re.search(r'answer is \\(?([A-J])\\)?', text)\n    return m.group(1) if m else None\n")
+    s = Sample("C", choices=list("ABCDEFGHIJ"), frames=["The answer is ({a})."])
+    found = {r.rewrite for r in run(audit_answers(PythonGrader(f"{f}:extract"), s)) if r.outcome == "FLIP"}
+    assert "answer_word_lead_in" in found

@@ -330,6 +330,18 @@ kernelmind grader-diff --data outputs.jsonl --output-field response --target-fie
   ratings fall on 22 of 34 models, at most 3 of a model's 160; six models change rank, and ranks 10 to 15 sit within
   0.04 of each other against a standard error of about 0.28.
 
+## Batch 3 (Dec 3): MMLU-Pro and JSON judge replies
+
+- **MMLU-Pro's own extractor** (`evaluate_from_api.py:extract_answer`, `answer is \(?([A-J])\)?`, first match) was
+  already reported by someone else ([TIGER-AI-Lab/MMLU-Pro#84](https://github.com/TIGER-AI-Lab/MMLU-Pro/issues/84)):
+  "The answer is Hydrogen" reads as H. The audit had no rewrite for it, so one was added for letter answers:
+  **answer word lead-in** (must keep the verdict): `The answer is Boron, which is option (C).` before the formatted
+  answer. With it the tool re-finds #84 with no MMLU-Pro code; it also flags the withdrawn draft (first match wins).
+- **JSON judge prompts with several keys** (`"strengths"`, `"weaknesses"`, `"score"`) now put the verdict only in the key
+  named like a value slot (score, rating, label, verdict...), not in every key.
+- **Rating scales:** when the target is a number and the judge prompt states a range (`1~10`, `1-10`, `1 to 10`), only
+  numbers are tried as verdicts, so words from the prompt such as "strengths" are no longer read as ratings.
+
 ## Opened, never closed (Dec 2)
 
 A review bot on [NVIDIA-NeMo/Skills#1553](https://github.com/NVIDIA-NeMo/Skills/pull/1553) found that letting `(`

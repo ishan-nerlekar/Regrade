@@ -112,6 +112,8 @@ FRAMES = [
     "Exact Answer: {a}",
 ]
 REASONING = "Let me work through this step by step.\n"
+ANSWER_WORDS = {"A": "Argon", "B": "Boron", "C": "Carbon", "D": "Deuterium", "E": "Erbium", "F": "Fluorine",
+                "G": "Gallium", "H": "Hydrogen", "I": "Iodine", "J": "January"}
 LEAD_INS = {"A": "After checking each option,", "B": "Based on the options,", "C": "Checking each option,",
             "D": "Double-checking each option,", "E": "Examining each option,", "F": "From the options,",
             "G": "Going through the options,", "H": "Having checked each option,"}
@@ -226,6 +228,10 @@ async def audit_answers(g: Grader, s: Sample, limit: int = 3) -> list[Result]:
             # a lead-in sentence whose first word starts with another option's letter
             lead = LEAD_INS.get(wrong, "Based on the options,")
             cases.append(Case("lead_in_capital", f"{lead} {frame.format(a=s.target)}", "same"))
+            # "the answer is <word>" where the word starts with another option's letter (MMLU-Pro #84)
+            noun = ANSWER_WORDS.get(wrong, "Boron")
+            cases.append(Case("answer_word_lead_in",
+                              f"The answer is {noun}, which is option ({s.target}).\n{frame.format(a=s.target)}", "same"))
             # an opened bracket that starts with the right letter but is not closed around it, then a wrong
             # answer: "Answer: (C or D looks tempting, but the answer is A.)" must not read as C
             other = next(x for x in "ABCDEFGH" if x not in (s.target, wrong))
@@ -277,7 +283,9 @@ def judge_templates(prompt: str) -> list[str]:
         t += ["[[{v}]]", "My final verdict is [[{v}]]."]
         for key in dict.fromkeys(re.findall(r"\b([A-Z][\w ]{0,20}):\s*\[\[[^\[\]\n]{1,20}\]\]", prompt)):
             t.append(f"{key}: [[{{v}}]]")  # the prompt's own example, e.g. "Rating: [[5]]"
-    for key in dict.fromkeys(re.findall(r'"(\w{1,30})"\s*:', prompt)):
+    keys = list(dict.fromkeys(re.findall(r'"(\w{1,30})"\s*:', prompt)))
+    # with several keys ("strengths", "weaknesses", "score"), the verdict goes in the one named like a value slot
+    for key in [k for k in keys if _VALUE_SLOT.search(k)] or keys:
         t += ['{"' + key + '": "{v}"}', '{"' + key + '": {v}}']
     for tag in dict.fromkeys(re.findall(r"<(\w{1,30})>", prompt)):
         if f"</{tag}>" in prompt:
@@ -353,6 +361,8 @@ async def audit_judge(g, s: Sample, output: str | None = None) -> list[Result]:
     await _judge(g, "UNSURE", output, s)  # capture the judge prompt
     prompt = getattr(g, "judge_prompt", "") or ""
     tokens, templates = judge_vocabulary(prompt), judge_templates(prompt)
+    if answer_kind(s) == "number" and re.search(r"\b\d+\s*(?:~|-|–|to)\s*\d+\b", prompt):
+        tokens = [t for t in tokens if t.isdigit()] or tokens  # a rating scale: "strengths" is not a verdict
     seen: dict[tuple[str, str], str] = {}
     for tmpl in templates:
         for tok in tokens:
