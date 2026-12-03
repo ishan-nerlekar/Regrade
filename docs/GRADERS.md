@@ -330,7 +330,11 @@ kernelmind grader-diff --data outputs.jsonl --output-field response --target-fie
   ratings fall on 22 of 34 models, at most 3 of a model's 160; six models change rank, and ranks 10 to 15 sit within
   0.04 of each other against a standard error of about 0.28.
 
-## Batch 3 (Dec 3): MMLU-Pro and JSON judge replies
+## Batch 3 (Dec 3): MMLU-Pro, evalscope and JSON judge replies
+
+- **evalscope** `parse_answers` / `parse_answers_zh` (the shared multiple-choice reader): `ANSWER: `C`` (the letter in
+  backticks) is recorded as unanswered, in English and Chinese, while `$C$` and `\boxed{C}` are read. Fixed in
+  [modelscope/evalscope#2299](https://github.com/modelscope/evalscope/pull/2299).
 
 - **MMLU-Pro's own extractor** (`evaluate_from_api.py:extract_answer`, `answer is \(?([A-J])\)?`, first match) was
   already reported by someone else ([TIGER-AI-Lab/MMLU-Pro#84](https://github.com/TIGER-AI-Lab/MMLU-Pro/issues/84)):

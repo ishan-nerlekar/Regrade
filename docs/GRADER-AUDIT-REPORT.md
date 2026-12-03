@@ -6,14 +6,14 @@ Every benchmark score and every RL reward passes through a grader: a regex, a no
 suite that turns a model's output into a verdict. If the grader misreads a correct answer, the model is scored as
 wrong; if it accepts a wrong one, the model is credited for it. Training pays for the misreading too. I built a tool
 that points at any grader and checks whether its verdict survives rewrites that keep the answer's meaning, then
-pointed it at the graders of 15 evaluation and RL libraries.
+pointed it at the graders of 21 evaluation and RL libraries.
 
-**As of December 2, 2026:**
+**As of December 3, 2026:**
 
-- **38 issues and 16 pull requests** filed in 13 projects (Inspect, inspect_evals, Terminal-Bench 2 and 4,
-  Hugging Face Math-Verify and lighteval, veRL, SkyRL, GitNexus, HELM, LiveBench, NVIDIA NeMo-Skills, OpenCompass), from these audits by hand and with the tool. Every
+- **38 issues and 17 pull requests** filed in 14 projects (Inspect, inspect_evals, Terminal-Bench 2 and 4,
+  Hugging Face Math-Verify and lighteval, veRL, SkyRL, GitNexus, HELM, LiveBench, NVIDIA NeMo-Skills, OpenCompass, evalscope), from these audits by hand and with the tool. Every
   finding was reproduced on the project's current code and checked against its tracker before filing. One PR is merged
-  (GitNexus #4154) and 15 are open; the oldest are three weeks old. veRL's maintainers closed both veRL PRs (#8814, #8859) without comment, the same
+  (GitNexus #4154) and 16 are open; the oldest are three weeks old. veRL's maintainers closed both veRL PRs (#8814, #8859) without comment, the same
   day they closed many other outside PRs.
 - **No per-grader code.** The tool works out which output formats a grader reads, so one command audits an Inspect
   scorer, an lm-evaluation-harness task, a function in an RL library or a command-line script.
