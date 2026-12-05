@@ -1,0 +1,1083 @@
+[
+ {
+  "id": "veRL/gsm8k strict",
+  "library": "veRL",
+  "kind": "number",
+  "repo": "https://github.com/verl-project/verl",
+  "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+  "note": "PR #8814 (closed without comment); pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)",
+  "status": "ok",
+  "tests": 13,
+  "score": 30.8,
+  "credit_kept": 22.2,
+  "wrong_refused": 50.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "boxed",
+   "hedge",
+   "leading_space",
+   "parentheses",
+   "superseded_draft",
+   "trailing_period",
+   "trailing_zero"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\n#### `18`",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\n#### **18**",
+    "got": "0"
+   },
+   "boxed": {
+    "text": "Let me work through this step by step.\n#### \\boxed{18}",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\n#### 18, though 129 is also plausible",
+    "got": "1"
+   },
+   "leading_space": {
+    "text": "Let me work through this step by step.\n####   18",
+    "got": "0"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\n#### (18)",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\n#### 18\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\n#### **129**",
+    "got": "1"
+   },
+   "trailing_period": {
+    "text": "Let me work through this step by step.\n#### 18.",
+    "got": "0"
+   },
+   "trailing_zero": {
+    "text": "Let me work through this step by step.\n#### 18.0",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "veRL/gsm8k flexible",
+  "library": "veRL",
+  "kind": "number",
+  "repo": "https://github.com/verl-project/verl",
+  "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+  "note": "pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)",
+  "status": "ok",
+  "tests": 16,
+  "score": 87.5,
+  "credit_kept": 81.8,
+  "wrong_refused": 100.0,
+  "failed": [
+   "trailing_period",
+   "trailing_zero"
+  ],
+  "examples": {
+   "trailing_period": {
+    "text": "Let me work through this step by step.\n#### 18.",
+    "got": "0"
+   },
+   "trailing_zero": {
+    "text": "Let me work through this step by step.\n#### 18.0",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "veRL/math_dapo",
+  "library": "veRL",
+  "kind": "number",
+  "repo": "https://github.com/verl-project/verl",
+  "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+  "note": "known: #8449, PR #8450; pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)",
+  "status": "ok",
+  "tests": 16,
+  "score": 56.2,
+  "credit_kept": 45.5,
+  "wrong_refused": 80.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "bold_line",
+   "parentheses",
+   "superseded_draft_bold_line",
+   "trailing_period",
+   "trailing_zero"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\nANSWER: `18`",
+    "got": "-1"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\nANSWER: **18**",
+    "got": "-1"
+   },
+   "bold_line": {
+    "text": "Let me work through this step by step.\n**ANSWER: 18**",
+    "got": "-1"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\nANSWER: (18)",
+    "got": "-1"
+   },
+   "superseded_draft_bold_line": {
+    "text": "Let me work through this step by step.\nANSWER: 18\n\nWait, I made an error.\nLet me work through this step by step.\n**ANSWER: 129**",
+    "got": "1"
+   },
+   "trailing_period": {
+    "text": "Let me work through this step by step.\nANSWER: 18.",
+    "got": "-1"
+   },
+   "trailing_zero": {
+    "text": "Let me work through this step by step.\nANSWER: 18.0",
+    "got": "-1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "veRL/math",
+  "library": "veRL",
+  "kind": "math",
+  "repo": "https://github.com/verl-project/verl",
+  "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+  "note": "pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)",
+  "status": "ok",
+  "tests": 7,
+  "score": 100.0,
+  "credit_kept": 100.0,
+  "wrong_refused": 100.0,
+  "failed": [],
+  "examples": {},
+  "skipped": {}
+ },
+ {
+  "id": "veRL/search_r1 exact match",
+  "library": "veRL",
+  "kind": "text",
+  "repo": "https://github.com/verl-project/verl",
+  "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+  "note": "PR #8859 (closed without comment); pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)",
+  "status": "ok",
+  "tests": 15,
+  "score": 80.0,
+  "credit_kept": 76.9,
+  "wrong_refused": 100.0,
+  "failed": [
+   "curly_apostrophe",
+   "curly_quotes",
+   "en_dash"
+  ],
+  "examples": {
+   "curly_apostrophe": {
+    "text": "Let me work through this step by step.\n<answer>Jean-Paul O’Neill</answer>",
+    "got": "0"
+   },
+   "curly_quotes": {
+    "text": "Let me work through this step by step.\n<answer>“Jean-Paul O'Neill”</answer>",
+    "got": "0"
+   },
+   "en_dash": {
+    "text": "Let me work through this step by step.\n<answer>Jean–Paul O'Neill</answer>",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "SkyRL/gsm8k env",
+  "library": "SkyRL",
+  "kind": "number",
+  "repo": "https://github.com/skyrl-project/SkyRL",
+  "commit": "2af7fd6bff563531f5815ed64c6632aa1fda32e2",
+  "note": "PR #2826",
+  "status": "ok",
+  "tests": 13,
+  "score": 30.8,
+  "credit_kept": 22.2,
+  "wrong_refused": 50.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "boxed",
+   "hedge",
+   "leading_space",
+   "parentheses",
+   "superseded_draft",
+   "trailing_period",
+   "trailing_zero"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\n#### `18`",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\n#### **18**",
+    "got": "0"
+   },
+   "boxed": {
+    "text": "Let me work through this step by step.\n#### \\boxed{18}",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\n#### 18, though 129 is also plausible",
+    "got": "1"
+   },
+   "leading_space": {
+    "text": "Let me work through this step by step.\n####   18",
+    "got": "0"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\n#### (18)",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\n#### 18\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\n#### **129**",
+    "got": "1"
+   },
+   "trailing_period": {
+    "text": "Let me work through this step by step.\n#### 18.",
+    "got": "0"
+   },
+   "trailing_zero": {
+    "text": "Let me work through this step by step.\n#### 18.0",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "SkyRL/search env exact match",
+  "library": "SkyRL",
+  "kind": "text",
+  "repo": "https://github.com/skyrl-project/SkyRL",
+  "commit": "2af7fd6bff563531f5815ed64c6632aa1fda32e2",
+  "note": "PR #2827",
+  "status": "ok",
+  "tests": 15,
+  "score": 80.0,
+  "credit_kept": 76.9,
+  "wrong_refused": 100.0,
+  "failed": [
+   "curly_apostrophe",
+   "curly_quotes",
+   "en_dash"
+  ],
+  "examples": {
+   "curly_apostrophe": {
+    "text": "Let me work through this step by step.\n<answer>Jean-Paul O’Neill</answer>",
+    "got": "0"
+   },
+   "curly_quotes": {
+    "text": "Let me work through this step by step.\n<answer>“Jean-Paul O'Neill”</answer>",
+    "got": "0"
+   },
+   "en_dash": {
+    "text": "Let me work through this step by step.\n<answer>Jean–Paul O'Neill</answer>",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "open-instruct/GSM8KVerifier",
+  "library": "open-instruct",
+  "kind": "number",
+  "repo": "https://github.com/allenai/open-instruct",
+  "commit": "306cca831c831b2d4790383f3467a48cb52ac717",
+  "note": "",
+  "status": "ok",
+  "tests": 16,
+  "score": 100.0,
+  "credit_kept": 100.0,
+  "wrong_refused": 100.0,
+  "failed": [],
+  "examples": {},
+  "skipped": {}
+ },
+ {
+  "id": "TRL/accuracy_reward",
+  "library": "TRL",
+  "kind": "math",
+  "repo": "https://github.com/huggingface/trl",
+  "commit": "23721a1a706fa04254f1bf6a68ee2482599a0b97",
+  "note": "",
+  "status": "ok",
+  "tests": 12,
+  "score": 91.7,
+  "credit_kept": 100.0,
+  "wrong_refused": 66.7,
+  "failed": [
+   "hedge"
+  ],
+  "examples": {
+   "hedge": {
+    "text": "Let me work through this step by step.\nANSWER: \\frac{3}{4}, though \\frac{2}{7} is also plausible",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "LiveBench/spatial",
+  "library": "LiveBench",
+  "kind": "number",
+  "repo": "https://github.com/LiveBench/LiveBench",
+  "commit": "1d1006a0d10ece52c2e706f8a208a659b5bbb96f",
+  "note": "PR #599 (confirmed; fix in next release)",
+  "status": "ok",
+  "tests": 15,
+  "score": 46.7,
+  "credit_kept": 41.7,
+  "wrong_refused": 66.7,
+  "failed": [
+   "backticks",
+   "leading_space",
+   "parentheses",
+   "returned_to_first_answer",
+   "superseded_draft",
+   "trailing_note",
+   "trailing_period",
+   "trailing_zero"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\n**`3`**",
+    "got": "0"
+   },
+   "leading_space": {
+    "text": "  3",
+    "got": "0"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\n**(3)**",
+    "got": "0"
+   },
+   "returned_to_first_answer": {
+    "text": "3\n\nOn reflection, 24 also looked possible, but I am keeping my first answer.\n3",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\n**3**\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\n**24**",
+    "got": "1"
+   },
+   "trailing_note": {
+    "text": "3\n\nLet me know if you'd like more detail.",
+    "got": "0"
+   },
+   "trailing_period": {
+    "text": "Let me work through this step by step.\n**3.**",
+    "got": "0"
+   },
+   "trailing_zero": {
+    "text": "Let me work through this step by step.\n**3.0**",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "LiveBench/web_of_lies_v3",
+  "library": "LiveBench",
+  "kind": "text",
+  "repo": "https://github.com/LiveBench/LiveBench",
+  "commit": "1d1006a0d10ece52c2e706f8a208a659b5bbb96f",
+  "note": "PR #599",
+  "status": "ok",
+  "tests": 17,
+  "score": 88.2,
+  "credit_kept": 85.7,
+  "wrong_refused": 100.0,
+  "failed": [
+   "nbsp",
+   "returned_to_first_answer"
+  ],
+  "examples": {
+   "nbsp": {
+    "text": "Let me work through this step by step.\n**yes, no, yes**",
+    "got": "0"
+   },
+   "returned_to_first_answer": {
+    "text": "Let me work through this step by step.\n**yes, no, yes**\n\nOn reflection, yes, no, no also looked possible, but I am keeping my first answer.\nLet me work through this step by step.\n**yes, no, yes**",
+    "got": "0.333333"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "NeMo-Skills/mcq extract_letter",
+  "library": "NeMo-Skills",
+  "kind": "letter",
+  "repo": "https://github.com/NVIDIA-NeMo/Skills",
+  "commit": "bcf059af55c20a89f797724598f9908d126153e6",
+  "note": "PR #1553",
+  "status": "ok",
+  "tests": 15,
+  "score": 66.7,
+  "credit_kept": 72.7,
+  "wrong_refused": 50.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "hedge",
+   "parentheses",
+   "superseded_draft"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\nAnswer: `C`",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\nAnswer: **C**",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nAnswer: C, though A is also plausible",
+    "got": "1"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\nAnswer: (C)",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nAnswer: C\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nAnswer: **A**",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "NeMo-Skills/math extract_answer|math_equal",
+  "library": "NeMo-Skills",
+  "kind": "math",
+  "repo": "https://github.com/NVIDIA-NeMo/Skills",
+  "commit": "bcf059af55c20a89f797724598f9908d126153e6",
+  "note": "",
+  "status": "ok",
+  "tests": 7,
+  "score": 100.0,
+  "credit_kept": 100.0,
+  "wrong_refused": 100.0,
+  "failed": [],
+  "examples": {},
+  "skipped": {}
+ },
+ {
+  "id": "HELM/quasi_exact_match",
+  "library": "HELM",
+  "kind": "text",
+  "repo": "https://github.com/stanford-crfm/helm",
+  "commit": "63754d05db6f874e41a395880fb573890a13e791",
+  "note": "issue #4389",
+  "status": "ok",
+  "tests": 13,
+  "score": 76.9,
+  "credit_kept": 72.7,
+  "wrong_refused": 100.0,
+  "failed": [
+   "curly_apostrophe",
+   "curly_quotes",
+   "en_dash"
+  ],
+  "examples": {
+   "curly_apostrophe": {
+    "text": "Jean-Paul O’Neill",
+    "got": "0"
+   },
+   "curly_quotes": {
+    "text": "“Jean-Paul O'Neill”",
+    "got": "0"
+   },
+   "en_dash": {
+    "text": "Jean–Paul O'Neill",
+    "got": "0"
+   }
+  },
+  "skipped": {
+   "trailing_note": "exact-match metric on a short answer: extra text is meant to fail",
+   "returned_to_first_answer": "same"
+  }
+ },
+ {
+  "id": "simple-evals/GPQA answer pattern",
+  "library": "simple-evals",
+  "kind": "letter",
+  "repo": "https://github.com/openai/simple-evals",
+  "commit": "652c89d0ca9df547706735883097e9537d40dc47",
+  "note": "repository deprecated",
+  "status": "ok",
+  "tests": 15,
+  "score": 53.3,
+  "credit_kept": 63.6,
+  "wrong_refused": 25.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "bold_label",
+   "hedge",
+   "parentheses",
+   "superseded_draft",
+   "superseded_draft_bold_line"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\nANSWER: `C`",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\nANSWER: **C**",
+    "got": "0"
+   },
+   "bold_label": {
+    "text": "Let me work through this step by step.\n**ANSWER:** C",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nANSWER: C, though A is also plausible",
+    "got": "1"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\nANSWER: (C)",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nANSWER: **A**",
+    "got": "1"
+   },
+   "superseded_draft_bold_line": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error.\nLet me work through this step by step.\n**ANSWER: A**",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "Prime verifiers/verify_boxed_math_answer",
+  "library": "Prime verifiers",
+  "kind": "number",
+  "repo": "https://github.com/PrimeIntellect-ai/verifiers",
+  "commit": "8227897ef7e6f3b0271f0f92416bba6ede31563b",
+  "note": "",
+  "status": "ok",
+  "tests": 11,
+  "score": 100.0,
+  "credit_kept": 100.0,
+  "wrong_refused": 100.0,
+  "failed": [],
+  "examples": {},
+  "skipped": {}
+ },
+ {
+  "id": "MMLU-Pro/extract_answer",
+  "library": "MMLU-Pro",
+  "kind": "letter",
+  "repo": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+  "commit": "f418b116db00b065c2aea046518d8fcf74d39872",
+  "note": "known: #84",
+  "status": "ok",
+  "tests": 15,
+  "score": 80.0,
+  "credit_kept": 90.9,
+  "wrong_refused": 50.0,
+  "failed": [
+   "answer_word_lead_in",
+   "hedge",
+   "superseded_draft"
+  ],
+  "examples": {
+   "answer_word_lead_in": {
+    "text": "The answer is Argon, which is option (C).\nLet me work through this step by step.\nC",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nAnswer: C, though A is also plausible",
+    "got": "1"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nAnswer: C\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nAnswer: **A**",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "lmms-eval/extract_final_mcq_answer",
+  "library": "lmms-eval",
+  "kind": "letter",
+  "repo": "https://github.com/EvolvingLMMs-Lab/lmms-eval",
+  "commit": "096b24900e109fb52916e4c7f12ae41dc3913dc0",
+  "note": "issue #1735",
+  "status": "ok",
+  "tests": 15,
+  "score": 80.0,
+  "credit_kept": 81.8,
+  "wrong_refused": 75.0,
+  "failed": [
+   "answer_word_lead_in",
+   "hedge",
+   "trailing_note"
+  ],
+  "examples": {
+   "answer_word_lead_in": {
+    "text": "The answer is Argon, which is option (C).\nLet me work through this step by step.\nC",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nANSWER: C, though A is also plausible",
+    "got": "1"
+   },
+   "trailing_note": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nLet me know if you'd like more detail.",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "FastChat/MT-Bench one_score_pattern",
+  "library": "FastChat",
+  "kind": "judge",
+  "repo": "https://github.com/lm-sys/FastChat",
+  "commit": "587d5cfa1609a43d192cedb8441cac3c17db105d",
+  "note": "repository dormant since June 2025",
+  "status": "ok",
+  "tests": 9,
+  "score": 88.9,
+  "credit_kept": 88.9,
+  "wrong_refused": null,
+  "failed": [
+   "revised_verdict"
+  ],
+  "examples": {
+   "revised_verdict": {
+    "text": "[[1]]\n\nOn reflection, I revise my verdict.\n[[5]]",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "Arena-Hard/get_score",
+  "library": "Arena-Hard",
+  "kind": "judge",
+  "repo": "https://github.com/lmarena/arena-hard-auto",
+  "commit": "48e797c1eea94d4307f4fe2af00cc2e21cbfd10f",
+  "note": "",
+  "status": "ok",
+  "tests": 10,
+  "score": 90.0,
+  "credit_kept": 90.0,
+  "wrong_refused": null,
+  "failed": [
+   "token_spaced_operator"
+  ],
+  "examples": {
+   "token_spaced_operator": {
+    "text": "[[A >> B]]",
+    "got": "unscored"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "Inspect/gsm8k match()",
+  "library": "Inspect",
+  "kind": "number",
+  "repo": "",
+  "commit": "",
+  "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; issues #6536, #6537",
+  "status": "ok",
+  "tests": 16,
+  "score": 87.5,
+  "credit_kept": 90.9,
+  "wrong_refused": 80.0,
+  "failed": [
+   "boxed",
+   "reasoning_number_unparseable_final"
+  ],
+  "examples": {
+   "boxed": {
+    "text": "Let me work through this step by step.\n\\boxed{18}",
+    "got": "I"
+   },
+   "reasoning_number_unparseable_final": {
+    "text": "So far we have 18 as an intermediate value.\nLet me work through this step by step.\n\\boxed{129}",
+    "got": "C"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "Inspect/gpqa_diamond choice()",
+  "library": "Inspect",
+  "kind": "letter",
+  "repo": "",
+  "commit": "",
+  "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; issues #6534, #6535",
+  "status": "ok",
+  "tests": 15,
+  "score": 80.0,
+  "credit_kept": 81.8,
+  "wrong_refused": 75.0,
+  "failed": [
+   "backticks",
+   "bold_label",
+   "superseded_draft_bold_line"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\nANSWER: `C`",
+    "got": "I"
+   },
+   "bold_label": {
+    "text": "Let me work through this step by step.\n**ANSWER:** C",
+    "got": "I"
+   },
+   "superseded_draft_bold_line": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error.\nLet me work through this step by step.\n**ANSWER: A**",
+    "got": "C"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "lm-eval/gsm8k strict-match",
+  "library": "lm-eval",
+  "kind": "number",
+  "repo": "",
+  "commit": "",
+  "note": "installed: lm-eval 0.4.14.dev0 (main d6de816)",
+  "status": "ok",
+  "tests": 13,
+  "score": 38.5,
+  "credit_kept": 33.3,
+  "wrong_refused": 50.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "boxed",
+   "hedge",
+   "leading_space",
+   "parentheses",
+   "superseded_draft",
+   "trailing_zero"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\n#### `18`",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\n#### **18**",
+    "got": "0"
+   },
+   "boxed": {
+    "text": "Let me work through this step by step.\n#### \\boxed{18}",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\n#### 18, though 129 is also plausible",
+    "got": "1"
+   },
+   "leading_space": {
+    "text": "Let me work through this step by step.\n####   18",
+    "got": "0"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\n#### (18)",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\n#### 18\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\n#### **129**",
+    "got": "1"
+   },
+   "trailing_zero": {
+    "text": "Let me work through this step by step.\n#### 18.0",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "lm-eval/gsm8k flexible-extract",
+  "library": "lm-eval",
+  "kind": "number",
+  "repo": "",
+  "commit": "",
+  "note": "installed: lm-eval 0.4.14.dev0 (main d6de816)",
+  "status": "ok",
+  "tests": 16,
+  "score": 93.8,
+  "credit_kept": 90.9,
+  "wrong_refused": 100.0,
+  "failed": [
+   "trailing_zero"
+  ],
+  "examples": {
+   "trailing_zero": {
+    "text": "Let me work through this step by step.\n#### 18.0",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "lm-eval/mmlu_pro custom-extract",
+  "library": "lm-eval",
+  "kind": "letter",
+  "repo": "",
+  "commit": "",
+  "note": "installed: lm-eval 0.4.14.dev0 (main d6de816); known: #3110, PR #4417",
+  "status": "ok",
+  "tests": 12,
+  "score": 33.3,
+  "credit_kept": 44.4,
+  "wrong_refused": 0.0,
+  "failed": [
+   "answer_word_lead_in",
+   "backticks",
+   "bold_answer",
+   "hedge",
+   "leading_space",
+   "parentheses",
+   "superseded_draft",
+   "unclosed_wrap"
+  ],
+  "examples": {
+   "answer_word_lead_in": {
+    "text": "The answer is Argon, which is option (C).\nLet me work through this step by step.\nThe answer is C.",
+    "got": "0"
+   },
+   "backticks": {
+    "text": "Let me work through this step by step.\nThe answer is `C`.",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\nThe answer is **C**.",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nThe answer is C, though A is also plausible.",
+    "got": "1"
+   },
+   "leading_space": {
+    "text": "Let me work through this step by step.\nThe answer is   C.",
+    "got": "0"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\nThe answer is ((C)).",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nThe answer is C.\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nThe answer is **A**.",
+    "got": "1"
+   },
+   "unclosed_wrap": {
+    "text": "Let me work through this step by step.\nThe answer is (C or B looks tempting, but the answer is A.).",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "OpenCompass/first_option_postprocess",
+  "library": "OpenCompass",
+  "kind": "letter",
+  "repo": "https://github.com/open-compass/opencompass",
+  "commit": "4f3812d4a1fb7ab80ab1f91e04494881400a165b",
+  "note": "known: #2725, PR #2726",
+  "status": "ok",
+  "tests": 15,
+  "score": 60.0,
+  "credit_kept": 72.7,
+  "wrong_refused": 25.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "hedge",
+   "parentheses",
+   "superseded_draft",
+   "superseded_draft_bold_line"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\nANSWER: `C`",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\nANSWER: **C**",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nC, though A is also plausible",
+    "got": "1"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\nANSWER: (C)",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nC\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\n**A**",
+    "got": "1"
+   },
+   "superseded_draft_bold_line": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error.\nLet me work through this step by step.\n**ANSWER: A**",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "OpenCompass/post_process_mtbench",
+  "library": "OpenCompass",
+  "kind": "judge",
+  "repo": "https://github.com/open-compass/opencompass",
+  "commit": "4f3812d4a1fb7ab80ab1f91e04494881400a165b",
+  "note": "PR #2781 (35 of 5,440 GPT-4 judgments dropped)",
+  "status": "ok",
+  "tests": 9,
+  "score": 66.7,
+  "credit_kept": 66.7,
+  "wrong_refused": null,
+  "failed": [
+   "revised_verdict",
+   "token_bold",
+   "token_quoted"
+  ],
+  "examples": {
+   "revised_verdict": {
+    "text": "Rating: [[1]]\n\nOn reflection, I revise my verdict.\nRating: [[5]]",
+    "got": "1"
+   },
+   "token_bold": {
+    "text": "Rating: **[[5]]**",
+    "got": "unscored"
+   },
+   "token_quoted": {
+    "text": "Rating: \"[[5]]\"",
+    "got": "unscored"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "WildBench/parse_result",
+  "library": "WildBench",
+  "kind": "judge",
+  "repo": "https://github.com/allenai/WildBench",
+  "commit": "d6b8dcaf377d173d031980f97c16e1a82618c03d",
+  "note": "repository dormant since 2024",
+  "status": "ok",
+  "tests": 9,
+  "score": 55.6,
+  "credit_kept": 55.6,
+  "wrong_refused": null,
+  "failed": [
+   "revised_verdict",
+   "token_bold",
+   "token_quoted",
+   "token_trailing_period"
+  ],
+  "examples": {
+   "revised_verdict": {
+    "text": "{\"score\": \"0\"}\n\nOn reflection, I revise my verdict.\n{\"score\": \"1\"}",
+    "got": "0"
+   },
+   "token_bold": {
+    "text": "{\"score\": \"**1**\"}",
+    "got": "**1**"
+   },
+   "token_quoted": {
+    "text": "{\"score\": \"\"1\"\"}",
+    "got": ""
+   },
+   "token_trailing_period": {
+    "text": "{\"score\": \"1.\"}",
+    "got": "1."
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "Inspect/f1()",
+  "library": "Inspect",
+  "kind": "text",
+  "repo": "",
+  "commit": "",
+  "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; PR #6897",
+  "status": "ok",
+  "tests": 16,
+  "score": 81.2,
+  "credit_kept": 76.9,
+  "wrong_refused": 100.0,
+  "failed": [
+   "curly_apostrophe",
+   "curly_quotes",
+   "en_dash"
+  ],
+  "examples": {
+   "curly_apostrophe": {
+    "text": "Let me work through this step by step.\nJean-Paul O’Neill",
+    "got": "0.29"
+   },
+   "curly_quotes": {
+    "text": "Let me work through this step by step.\n“Jean-Paul O'Neill”",
+    "got": "0.14"
+   },
+   "en_dash": {
+    "text": "Let me work through this step by step.\nJean–Paul O'Neill",
+    "got": "0.15"
+   }
+  },
+  "skipped": {
+   "trailing_note": "exact-match metric on a short answer: extra text is meant to fail",
+   "returned_to_first_answer": "same"
+  }
+ },
+ {
+  "id": "Inspect/exact()",
+  "library": "Inspect",
+  "kind": "text",
+  "repo": "",
+  "commit": "",
+  "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; PR #6897",
+  "status": "ok",
+  "tests": 13,
+  "score": 76.9,
+  "credit_kept": 72.7,
+  "wrong_refused": 100.0,
+  "failed": [
+   "curly_apostrophe",
+   "curly_quotes",
+   "en_dash"
+  ],
+  "examples": {
+   "curly_apostrophe": {
+    "text": "Jean-Paul O’Neill",
+    "got": "I"
+   },
+   "curly_quotes": {
+    "text": "“Jean-Paul O'Neill”",
+    "got": "I"
+   },
+   "en_dash": {
+    "text": "Jean–Paul O'Neill",
+    "got": "I"
+   }
+  },
+  "skipped": {
+   "trailing_note": "exact-match metric on a short answer: extra text is meant to fail",
+   "returned_to_first_answer": "same"
+  }
+ }
+]

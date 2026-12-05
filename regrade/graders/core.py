@@ -81,6 +81,8 @@ def label(value: Any) -> str:
     if isinstance(value, (int, float)):
         return f"{float(value):g}"
     if isinstance(value, dict):
+        if not value:  # an empty result dict carries no verdict
+            return UNSCORED
         return ",".join(f"{k}={label(value[k])}" for k in sorted(value))
     if isinstance(value, (list, tuple)):
         return "[" + ",".join(label(v) for v in value) + "]"

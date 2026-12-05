@@ -368,6 +368,14 @@ Also fixed: NeMo-Skills keeps an `__init__.py` at the top of its checkout, so th
 `__init__.py`" stubbed its whole package and every NeMo audit came back `NOFORMAT`. A directory with `pyproject.toml`,
 `setup.py`, `setup.cfg` or `.git` now counts as a repository root either way.
 
+## A benchmark of graders (Dec 5)
+
+`kernelmind bench` runs the audit on a registry of graders pinned to a commit ([benchmark/graders.json](../benchmark/graders.json))
+and scores each on the same rewrites: **credit kept** (the right answer reworded) and **wrong refused** (a withdrawn
+draft, a hedge, a near miss). Results: [benchmark/LEADERBOARD.md](../benchmark/LEADERBOARD.md); method and caveats:
+[benchmark/README.md](../benchmark/README.md). Two audit changes came with it: an empty result dict counts as no verdict,
+and each entry's module stubs are dropped before the next entry loads.
+
 ## Limits
 
 - Text graders only. Verifiers that check a container's final state (Terminal-Bench) need

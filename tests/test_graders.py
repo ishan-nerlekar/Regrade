@@ -439,3 +439,34 @@ def test_answer_word_lead_in_catches_a_first_letter_read_as_the_option(tmp_path)
     s = Sample("C", choices=list("ABCDEFGHIJ"), frames=["The answer is ({a})."])
     found = {r.rewrite for r in run(audit_answers(PythonGrader(f"{f}:extract"), s)) if r.outcome == "FLIP"}
     assert "answer_word_lead_in" in found
+
+
+def test_bench_scores_each_rewrite_once_and_ranks(tmp_path):
+    import json
+
+    from kernelmind.graders import bench
+
+    graders = tmp_path / "g.py"
+    graders.write_text(
+        "import re\n"
+        "def first_hash(output, target):\n"
+        "    m = re.findall(r'#### (\\-?[0-9]+)', output)\n"
+        "    return bool(m) and m[0] == target\n"
+        "def last_number(output, target):\n"
+        "    m = re.findall(r'-?\\d+', output.replace('**', ''))\n"
+        "    return bool(m) and m[-1] == target\n")
+    reg = tmp_path / "reg.json"
+    reg.write_text(json.dumps({"graders": [
+        {"id": "x/first_hash", "library": "x", "spec": f"python:{graders}:first_hash", "target": "18",
+         "frames": ["#### {a}"]},
+        {"id": "x/last_number", "library": "x", "spec": f"python:{graders}:last_number", "target": "18"},
+        {"id": "x/missing", "library": "x", "spec": f"python:{graders}:nope", "target": "18"},
+    ]}))
+    rows = {r["id"]: r for r in run(bench.run(bench.load_registry(reg), tmp_path / "cache"))}
+    first = rows["x/first_hash"]
+    assert first["status"] == "ok" and first["kind"] == "number"
+    assert "superseded_draft" in first["failed"]          # the withdrawn draft gets the credit
+    assert first["wrong_refused"] < 100 and len(first["failed"]) == len(set(first["failed"]))
+    assert rows["x/missing"]["status"] == "ERROR"          # a broken entry is reported, not fatal
+    md = bench.write(list(rows.values()), tmp_path / "out")
+    assert "x/first_hash" in md and "Not scored" in md and (tmp_path / "out" / "leaderboard.json").exists()

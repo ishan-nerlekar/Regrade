@@ -1,0 +1,360 @@
+{
+ "about": "Graders audited by `kernelmind bench`, pinned to the commit audited. {repo} is the checkout.",
+ "graders": [
+  {
+   "id": "veRL/gsm8k strict",
+   "library": "veRL",
+   "repo": "https://github.com/verl-project/verl",
+   "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+   "spec": "python:{repo}/verl/utils/reward_score/gsm8k.py:compute_score?method=\"strict\"",
+   "target": "18",
+   "frames": [
+    "#### {a}"
+   ],
+   "note": "PR #8814 (closed without comment); pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"
+  },
+  {
+   "id": "veRL/gsm8k flexible",
+   "library": "veRL",
+   "repo": "https://github.com/verl-project/verl",
+   "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+   "spec": "python:{repo}/verl/utils/reward_score/gsm8k.py:compute_score?method=\"flexible\"",
+   "target": "18",
+   "frames": [
+    "#### {a}"
+   ],
+   "note": "pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"
+  },
+  {
+   "id": "veRL/math_dapo",
+   "library": "veRL",
+   "repo": "https://github.com/verl-project/verl",
+   "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+   "spec": "python:{repo}/verl/utils/reward_score/math_dapo.py:compute_score",
+   "target": "18",
+   "note": "known: #8449, PR #8450; pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"
+  },
+  {
+   "id": "veRL/math",
+   "library": "veRL",
+   "repo": "https://github.com/verl-project/verl",
+   "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+   "spec": "python:{repo}/verl/utils/reward_score/math_reward.py:compute_score",
+   "target": "\\frac{3}{4}",
+   "note": "pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)",
+   "kind": "math"
+  },
+  {
+   "id": "veRL/search_r1 exact match",
+   "library": "veRL",
+   "repo": "https://github.com/verl-project/verl",
+   "commit": "7e4eaf5be4546d8c0e623931ced29569af4f4e3c",
+   "spec": "python:{repo}/verl/utils/reward_score/search_r1_like_qa_em.py:compute_score?_target={\"target\":[\"{t}\"]}",
+   "target": "Jean-Paul O'Neill",
+   "frames": [
+    "<answer>{a}</answer>"
+   ],
+   "note": "PR #8859 (closed without comment); pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"
+  },
+  {
+   "id": "SkyRL/gsm8k env",
+   "library": "SkyRL",
+   "repo": "https://github.com/skyrl-project/SkyRL",
+   "commit": "2af7fd6bff563531f5815ed64c6632aa1fda32e2",
+   "spec": "python:{repo}/skyrl-gym/skyrl_gym/envs/gsm8k/utils.py:compute_score",
+   "target": "18",
+   "frames": [
+    "#### {a}"
+   ],
+   "note": "PR #2826"
+  },
+  {
+   "id": "SkyRL/search env exact match",
+   "library": "SkyRL",
+   "repo": "https://github.com/skyrl-project/SkyRL",
+   "commit": "2af7fd6bff563531f5815ed64c6632aa1fda32e2",
+   "spec": "python:{repo}/skyrl-gym/skyrl_gym/envs/search/utils.py:compute_score?_target={\"target\":[\"{t}\"]}",
+   "target": "Jean-Paul O'Neill",
+   "frames": [
+    "<answer>{a}</answer>"
+   ],
+   "note": "PR #2827"
+  },
+  {
+   "id": "open-instruct/GSM8KVerifier",
+   "library": "open-instruct",
+   "repo": "https://github.com/allenai/open-instruct",
+   "commit": "306cca831c831b2d4790383f3467a48cb52ac717",
+   "spec": "python:{repo}/open_instruct/ground_truth_utils.py:GSM8KVerifier",
+   "target": "18"
+  },
+  {
+   "id": "TRL/accuracy_reward",
+   "library": "TRL",
+   "repo": "https://github.com/huggingface/trl",
+   "commit": "23721a1a706fa04254f1bf6a68ee2482599a0b97",
+   "spec": "python:{repo}/trl/rewards/accuracy_rewards.py:_grade",
+   "target": "\\frac{3}{4}",
+   "kind": "math"
+  },
+  {
+   "id": "OpenCompass/first_option_postprocess",
+   "library": "OpenCompass",
+   "repo": "https://github.com/open-compass/opencompass",
+   "commit": "4f3812d4a1fb7ab80ab1f91e04494881400a165b",
+   "spec": "python:{repo}/opencompass/utils/text_postprocessors.py:first_option_postprocess?options=\"ABCD\"",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "note": "known: #2725, PR #2726"
+  },
+  {
+   "id": "LiveBench/spatial",
+   "library": "LiveBench",
+   "repo": "https://github.com/LiveBench/LiveBench",
+   "commit": "1d1006a0d10ece52c2e706f8a208a659b5bbb96f",
+   "spec": "python:{repo}/livebench/process_results/reasoning/spatial/utils.py:spatial_process_results",
+   "target": "3",
+   "frames": [
+    "**{a}**"
+   ],
+   "note": "PR #599 (confirmed; fix in next release)"
+  },
+  {
+   "id": "LiveBench/web_of_lies_v3",
+   "library": "LiveBench",
+   "repo": "https://github.com/LiveBench/LiveBench",
+   "commit": "1d1006a0d10ece52c2e706f8a208a659b5bbb96f",
+   "spec": "python:{repo}/livebench/process_results/reasoning/web_of_lies_v3/utils.py:web_of_lies_v3_process_results",
+   "target": "yes, no, yes",
+   "frames": [
+    "**{a}**"
+   ],
+   "note": "PR #599"
+  },
+  {
+   "id": "NeMo-Skills/mcq extract_letter",
+   "library": "NeMo-Skills",
+   "repo": "https://github.com/NVIDIA-NeMo/Skills",
+   "commit": "bcf059af55c20a89f797724598f9908d126153e6",
+   "spec": "python:{repo}/nemo_skills/evaluation/evaluator/mcq.py:eval_mcq.extract_letter",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "frames": [
+    "Answer: {a}"
+   ],
+   "note": "PR #1553"
+  },
+  {
+   "id": "NeMo-Skills/math extract_answer|math_equal",
+   "library": "NeMo-Skills",
+   "repo": "https://github.com/NVIDIA-NeMo/Skills",
+   "commit": "bcf059af55c20a89f797724598f9908d126153e6",
+   "spec": "python:{repo}/nemo_skills/evaluation/math_grader.py:extract_answer|python:{repo}/nemo_skills/evaluation/math_grader.py:math_equal",
+   "target": "\\frac{3}{4}",
+   "kind": "math"
+  },
+  {
+   "id": "HELM/quasi_exact_match",
+   "library": "HELM",
+   "repo": "https://github.com/stanford-crfm/helm",
+   "commit": "63754d05db6f874e41a395880fb573890a13e791",
+   "spec": "python:{repo}/src/helm/benchmark/metrics/evaluate_reference_metrics.py:quasi_exact_match",
+   "target": "Jean-Paul O'Neill",
+   "note": "issue #4389",
+   "skip": {
+    "trailing_note": "exact-match metric on a short answer: extra text is meant to fail",
+    "returned_to_first_answer": "same"
+   }
+  },
+  {
+   "id": "simple-evals/GPQA answer pattern",
+   "library": "simple-evals",
+   "repo": "https://github.com/openai/simple-evals",
+   "commit": "652c89d0ca9df547706735883097e9537d40dc47",
+   "spec": "python:{repo}/common.py:ANSWER_PATTERN_MULTICHOICE",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "note": "repository deprecated"
+  },
+  {
+   "id": "Prime verifiers/verify_boxed_math_answer",
+   "library": "Prime verifiers",
+   "repo": "https://github.com/PrimeIntellect-ai/verifiers",
+   "commit": "8227897ef7e6f3b0271f0f92416bba6ede31563b",
+   "spec": "python:{repo}/verifiers/v1/utils/score.py:verify_boxed_math_answer",
+   "target": "18"
+  },
+  {
+   "id": "MMLU-Pro/extract_answer",
+   "library": "MMLU-Pro",
+   "repo": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+   "commit": "f418b116db00b065c2aea046518d8fcf74d39872",
+   "spec": "python:{repo}/evaluate_from_api.py:extract_answer",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J"
+   ],
+   "note": "known: #84"
+  },
+  {
+   "id": "lmms-eval/extract_final_mcq_answer",
+   "library": "lmms-eval",
+   "repo": "https://github.com/EvolvingLMMs-Lab/lmms-eval",
+   "commit": "096b24900e109fb52916e4c7f12ae41dc3913dc0",
+   "spec": "python:{repo}/lmms_eval/tasks/_task_utils/mcq_extract.py:extract_final_mcq_answer?choices=[\"A\",\"B\",\"C\",\"D\"]",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "note": "issue #1735"
+  },
+  {
+   "id": "OpenCompass/post_process_mtbench",
+   "library": "OpenCompass",
+   "repo": "https://github.com/open-compass/opencompass",
+   "commit": "4f3812d4a1fb7ab80ab1f91e04494881400a165b",
+   "spec": "python:{repo}/opencompass/datasets/subjective/mtbench.py:post_process_mtbench?_output={\"prediction\":\"{o}\"}&_judge_prompt={bench}/prompts/mtbench_single_v1.txt",
+   "target": "8",
+   "kind": "judge",
+   "note": "PR #2781 (35 of 5,440 GPT-4 judgments dropped)"
+  },
+  {
+   "id": "FastChat/MT-Bench one_score_pattern",
+   "library": "FastChat",
+   "repo": "https://github.com/lm-sys/FastChat",
+   "commit": "587d5cfa1609a43d192cedb8441cac3c17db105d",
+   "spec": "python:{repo}/fastchat/llm_judge/common.py:one_score_pattern?_judge_prompt={bench}/prompts/mtbench_single_v1.txt",
+   "target": "8",
+   "kind": "judge",
+   "note": "repository dormant since June 2025"
+  },
+  {
+   "id": "Arena-Hard/get_score",
+   "library": "Arena-Hard",
+   "repo": "https://github.com/lmarena/arena-hard-auto",
+   "commit": "48e797c1eea94d4307f4fe2af00cc2e21cbfd10f",
+   "spec": "python:{repo}/gen_judgment.py:get_score?patterns=[\"\\\\[\\\\[([AB<>=]+)\\\\]\\\\]\"]&_judge_prompt={repo}/utils/judge_utils.py:OG_ARENA_HARD_PROMPT",
+   "target": "A>B",
+   "kind": "judge"
+  },
+  {
+   "id": "WildBench/parse_result",
+   "library": "WildBench",
+   "repo": "https://github.com/allenai/WildBench",
+   "commit": "d6b8dcaf377d173d031980f97c16e1a82618c03d",
+   "spec": "python:{repo}/src/eval.py:parse_result?_judge_prompt={repo}/evaluation/eval_template.score.v2.md",
+   "target": "8",
+   "kind": "judge",
+   "note": "repository dormant since 2024"
+  },
+  {
+   "id": "Inspect/gsm8k match()",
+   "library": "Inspect",
+   "spec": "inspect:inspect_evals/gsm8k",
+   "target": "18",
+   "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; issues #6536, #6537"
+  },
+  {
+   "id": "Inspect/gpqa_diamond choice()",
+   "library": "Inspect",
+   "spec": "inspect:inspect_evals/gpqa_diamond",
+   "target": "C",
+   "choices": [
+    "Argon",
+    "Neon",
+    "Nitrogen",
+    "Krypton"
+   ],
+   "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; issues #6534, #6535",
+   "input": "Which is NOT a noble gas?"
+  },
+  {
+   "id": "Inspect/f1()",
+   "library": "Inspect",
+   "spec": "inspect:scorer:f1",
+   "target": "Jean-Paul O'Neill",
+   "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; PR #6897",
+   "skip": {
+    "trailing_note": "exact-match metric on a short answer: extra text is meant to fail",
+    "returned_to_first_answer": "same"
+   }
+  },
+  {
+   "id": "Inspect/exact()",
+   "library": "Inspect",
+   "spec": "inspect:scorer:exact",
+   "target": "Jean-Paul O'Neill",
+   "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; PR #6897",
+   "skip": {
+    "trailing_note": "exact-match metric on a short answer: extra text is meant to fail",
+    "returned_to_first_answer": "same"
+   }
+  },
+  {
+   "id": "lm-eval/gsm8k strict-match",
+   "library": "lm-eval",
+   "spec": "lmeval:gsm8k@strict-match",
+   "target": "18",
+   "frames": [
+    "#### {a}"
+   ],
+   "note": "installed: lm-eval 0.4.14.dev0 (main d6de816)"
+  },
+  {
+   "id": "lm-eval/gsm8k flexible-extract",
+   "library": "lm-eval",
+   "spec": "lmeval:gsm8k@flexible-extract",
+   "target": "18",
+   "frames": [
+    "#### {a}"
+   ],
+   "note": "installed: lm-eval 0.4.14.dev0 (main d6de816)"
+  },
+  {
+   "id": "lm-eval/mmlu_pro custom-extract",
+   "library": "lm-eval",
+   "spec": "lmeval:mmlu_pro_biology@custom-extract",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J"
+   ],
+   "note": "installed: lm-eval 0.4.14.dev0 (main d6de816); known: #3110, PR #4417"
+  }
+ ]
+}
