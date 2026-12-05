@@ -2,9 +2,9 @@
 
 Every eval score and RL reward goes through a grader. This benchmark asks one question of each: **does the verdict
 survive a rewrite that keeps the answer's meaning, and does a wrong answer stay wrong when it is dressed up?** The
-graders come from 21 eval and RL libraries, pinned to the commit that was audited.
+first board has 30 graders from 17 eval and RL libraries, each pinned to the commit that was audited.
 
-Current results: [LEADERBOARD.md](LEADERBOARD.md) (data: [leaderboard.json](leaderboard.json)).
+Current results: [LEADERBOARD.md](LEADERBOARD.md), as a page: [leaderboard.html](leaderboard.html) (data: [leaderboard.json](leaderboard.json); the page embeds a copy).
 
 ## Run it
 

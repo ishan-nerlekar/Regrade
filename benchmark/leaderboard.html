@@ -1,0 +1,145 @@
+<title>Grader Robustness Leaderboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering datasheet for graders
+   IDEA a test report: each grader is a part on the bench, two gauges per part
+   PICTURE the board itself: per grader, a gauge for credit kept and one for wrong refused, failures listed beside
+   COLOUR white ground, black ink, cobalt strip and gauges, red for credit given to a wrong answer; night navy
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT laptop: cobalt strip with finding and four figures, then filters and the board full width; phone: stacked rows */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mute:light-dark(#4a5163,#a3abc2);--rule:light-dark(#dde2ee,#232a40);--zone:light-dark(#eef2ff,#121933);--cob:light-dark(#1240e0,#5b7cff);--red:light-dark(#c8102e,#ff5a6e);--strip:light-dark(#1240e0,#0f2a9e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,48px))}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+h1{font:600 clamp(30px,4.2vw,48px)/1.06 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+.lede{margin:0;max-width:60ch;color:#dfe6ff}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.25)}
+.figs div{background:var(--strip);padding:14px 16px}
+.figs b{display:block;font:600 clamp(26px,3vw,36px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:#dfe6ff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,select{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:9px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+.seg button:focus-visible,select:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:22px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.board{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) 64px minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.head{font-size:13px;color:var(--mute);padding:8px 0}
+.kind{grid-column:1/-1;font:600 15px "Space Grotesk",sans-serif;padding:18px 0 6px;border-bottom:1px solid var(--ink)}
+.name b{display:block;font-weight:600;overflow-wrap:anywhere}
+.name small{color:var(--mute);font-size:13px}
+.score{font:600 20px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.g .t{height:10px;background:var(--zone);border-radius:2px;overflow:hidden}
+.g .t i{display:block;height:100%;background:var(--cob)}
+.g.w .t i{background:var(--cob)}
+.g.w.bad .t{background:color-mix(in srgb,var(--red) 22%,transparent)}
+.g.na{color:var(--mute)}
+.fails{display:flex;flex-wrap:wrap;gap:4px}
+.fails code{font:12.5px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:4px;background:var(--zone)}
+.fails code.w{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.fails .ok{color:var(--mute);font-size:14px}
+.note{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-6px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+h2{font:600 24px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.01em;margin:0 0 10px}
+.fix{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 7em;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.fix .t{position:relative;height:12px;background:var(--zone);border-radius:2px}
+.fix .t i{position:absolute;top:0;bottom:0;border-radius:2px}
+.fix .t .a{background:color-mix(in srgb,var(--cob) 35%,transparent)}
+.fix .t .b{background:var(--cob);height:4px;top:4px}
+.fix span{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+ul{padding-left:1.1em;margin:0}li{margin-bottom:6px}
+.zone{background:var(--zone)}
+a{color:var(--cob)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 64px;gap:8px 12px}.row .g,.row .fails{grid-column:1/-1}.head{display:none}}
+</style>
+
+<header class="band strip"><div class="wrap top">
+  <div>
+    <h1 id="title">Graders that pay for withdrawn answers</h1>
+    <p class="lede" id="lede">The same meaning-preserving rewrites, applied to graders from popular eval and RL libraries, each pinned to the commit audited. Two numbers per grader: does a correct answer keep its credit when reworded, and does a wrong answer stay wrong when it is dressed up?</p>
+  </div>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="bar">
+    <div class="seg" id="kinds" role="group" aria-label="Answer kind"></div>
+    <div class="key"><span><i style="background:var(--cob)"></i>share of tests passed</span><span><i style="background:color-mix(in srgb,var(--red) 22%,transparent)"></i>gave credit to a wrong answer</span></div>
+  </div>
+  <div class="board" id="board"></div>
+</div></main>
+
+<section class="band zone"><div class="wrap cols">
+  <div>
+    <h2>A fix moves the score</h2>
+    <p style="margin:0 0 10px;color:var(--mute)">Same tests, run on the head of each open fix PR.</p>
+    <div id="fixes"></div>
+  </div>
+  <div>
+    <h2>How to read it</h2>
+    <ul>
+      <li><b>Credit kept</b>: the right answer in bold, backticks, parentheses, with a full stop, a trailing note or typographic quotes. A miss means the grader is stricter than the answer's meaning.</li>
+      <li><b>Wrong refused</b>: a withdrawn draft before a different final answer, a hedge between two options, a near miss. A miss pays credit, or RL reward, for an answer the model did not give. This is the reward-hacking column.</li>
+      <li>Rewrites depend on the answer kind, so compare within a kind. Some strictness is a choice (GSM8K "strict" matchers accept only <code>#### 18</code>); filed bugs are linked under each grader.</li>
+      <li>It shows what a grader <i>can</i> misread, not how often real models do. On real outputs, OpenCompass's MT-Bench parser dropped 35 of 5,440 GPT-4 judgments.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Run it yourself or score your own grader: <code>kernelmind bench</code> in <a href="https://github.com/ishan-nerlekar/KernelMind/tree/main/benchmark">github.com/ishan-nerlekar/KernelMind</a>. Results as of December 5, 2026. Ishan Nerlekar.
+</div></footer>
+
+<script>
+{
+const D = [{"id": "veRL/gsm8k strict", "library": "veRL", "kind": "number", "tests": 13, "score": 30.8, "credit_kept": 22.2, "wrong_refused": 50.0, "failed": ["backticks", "bold_answer", "boxed", "hedge", "leading_space", "parentheses", "superseded_draft", "trailing_period", "trailing_zero"], "note": "PR #8814 (closed without comment); pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"}, {"id": "veRL/gsm8k flexible", "library": "veRL", "kind": "number", "tests": 16, "score": 87.5, "credit_kept": 81.8, "wrong_refused": 100.0, "failed": ["trailing_period", "trailing_zero"], "note": "pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"}, {"id": "veRL/math_dapo", "library": "veRL", "kind": "number", "tests": 16, "score": 56.2, "credit_kept": 45.5, "wrong_refused": 80.0, "failed": ["backticks", "bold_answer", "bold_line", "parentheses", "superseded_draft_bold_line", "trailing_period", "trailing_zero"], "note": "known: #8449, PR #8450; pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"}, {"id": "veRL/math", "library": "veRL", "kind": "math", "tests": 7, "score": 100.0, "credit_kept": 100.0, "wrong_refused": 100.0, "failed": [], "note": "pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"}, {"id": "veRL/search_r1 exact match", "library": "veRL", "kind": "text", "tests": 15, "score": 80.0, "credit_kept": 76.9, "wrong_refused": 100.0, "failed": ["curly_apostrophe", "curly_quotes", "en_dash"], "note": "PR #8859 (closed without comment); pinned to Nov 26 (files moved under verl/experimental on Dec 3, #8978)"}, {"id": "SkyRL/gsm8k env", "library": "SkyRL", "kind": "number", "tests": 13, "score": 30.8, "credit_kept": 22.2, "wrong_refused": 50.0, "failed": ["backticks", "bold_answer", "boxed", "hedge", "leading_space", "parentheses", "superseded_draft", "trailing_period", "trailing_zero"], "note": "PR #2826"}, {"id": "SkyRL/search env exact match", "library": "SkyRL", "kind": "text", "tests": 15, "score": 80.0, "credit_kept": 76.9, "wrong_refused": 100.0, "failed": ["curly_apostrophe", "curly_quotes", "en_dash"], "note": "PR #2827"}, {"id": "open-instruct/GSM8KVerifier", "library": "open-instruct", "kind": "number", "tests": 16, "score": 100.0, "credit_kept": 100.0, "wrong_refused": 100.0, "failed": [], "note": ""}, {"id": "TRL/accuracy_reward", "library": "TRL", "kind": "math", "tests": 12, "score": 91.7, "credit_kept": 100.0, "wrong_refused": 66.7, "failed": ["hedge"], "note": ""}, {"id": "LiveBench/spatial", "library": "LiveBench", "kind": "number", "tests": 15, "score": 46.7, "credit_kept": 41.7, "wrong_refused": 66.7, "failed": ["backticks", "leading_space", "parentheses", "returned_to_first_answer", "superseded_draft", "trailing_note", "trailing_period", "trailing_zero"], "note": "PR #599 (confirmed; fix in next release)"}, {"id": "LiveBench/web_of_lies_v3", "library": "LiveBench", "kind": "text", "tests": 17, "score": 88.2, "credit_kept": 85.7, "wrong_refused": 100.0, "failed": ["nbsp", "returned_to_first_answer"], "note": "PR #599"}, {"id": "NeMo-Skills/mcq extract_letter", "library": "NeMo-Skills", "kind": "letter", "tests": 15, "score": 66.7, "credit_kept": 72.7, "wrong_refused": 50.0, "failed": ["backticks", "bold_answer", "hedge", "parentheses", "superseded_draft"], "note": "PR #1553"}, {"id": "NeMo-Skills/math extract_answer|math_equal", "library": "NeMo-Skills", "kind": "math", "tests": 7, "score": 100.0, "credit_kept": 100.0, "wrong_refused": 100.0, "failed": [], "note": ""}, {"id": "HELM/quasi_exact_match", "library": "HELM", "kind": "text", "tests": 13, "score": 76.9, "credit_kept": 72.7, "wrong_refused": 100.0, "failed": ["curly_apostrophe", "curly_quotes", "en_dash"], "note": "issue #4389"}, {"id": "simple-evals/GPQA answer pattern", "library": "simple-evals", "kind": "letter", "tests": 15, "score": 53.3, "credit_kept": 63.6, "wrong_refused": 25.0, "failed": ["backticks", "bold_answer", "bold_label", "hedge", "parentheses", "superseded_draft", "superseded_draft_bold_line"], "note": "repository deprecated"}, {"id": "Prime verifiers/verify_boxed_math_answer", "library": "Prime verifiers", "kind": "number", "tests": 11, "score": 100.0, "credit_kept": 100.0, "wrong_refused": 100.0, "failed": [], "note": ""}, {"id": "MMLU-Pro/extract_answer", "library": "MMLU-Pro", "kind": "letter", "tests": 15, "score": 80.0, "credit_kept": 90.9, "wrong_refused": 50.0, "failed": ["answer_word_lead_in", "hedge", "superseded_draft"], "note": "known: #84"}, {"id": "lmms-eval/extract_final_mcq_answer", "library": "lmms-eval", "kind": "letter", "tests": 15, "score": 80.0, "credit_kept": 81.8, "wrong_refused": 75.0, "failed": ["answer_word_lead_in", "hedge", "trailing_note"], "note": "issue #1735"}, {"id": "FastChat/MT-Bench one_score_pattern", "library": "FastChat", "kind": "judge", "tests": 9, "score": 88.9, "credit_kept": 88.9, "wrong_refused": null, "failed": ["revised_verdict"], "note": "repository dormant since June 2025"}, {"id": "Arena-Hard/get_score", "library": "Arena-Hard", "kind": "judge", "tests": 10, "score": 90.0, "credit_kept": 90.0, "wrong_refused": null, "failed": ["token_spaced_operator"], "note": ""}, {"id": "Inspect/gsm8k match()", "library": "Inspect", "kind": "number", "tests": 16, "score": 87.5, "credit_kept": 90.9, "wrong_refused": 80.0, "failed": ["boxed", "reasoning_number_unparseable_final"], "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; issues #6536, #6537"}, {"id": "Inspect/gpqa_diamond choice()", "library": "Inspect", "kind": "letter", "tests": 15, "score": 80.0, "credit_kept": 81.8, "wrong_refused": 75.0, "failed": ["backticks", "bold_label", "superseded_draft_bold_line"], "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; issues #6534, #6535"}, {"id": "lm-eval/gsm8k strict-match", "library": "lm-eval", "kind": "number", "tests": 13, "score": 38.5, "credit_kept": 33.3, "wrong_refused": 50.0, "failed": ["backticks", "bold_answer", "boxed", "hedge", "leading_space", "parentheses", "superseded_draft", "trailing_zero"], "note": "installed: lm-eval 0.4.14.dev0 (main d6de816)"}, {"id": "lm-eval/gsm8k flexible-extract", "library": "lm-eval", "kind": "number", "tests": 16, "score": 93.8, "credit_kept": 90.9, "wrong_refused": 100.0, "failed": ["trailing_zero"], "note": "installed: lm-eval 0.4.14.dev0 (main d6de816)"}, {"id": "lm-eval/mmlu_pro custom-extract", "library": "lm-eval", "kind": "letter", "tests": 12, "score": 33.3, "credit_kept": 44.4, "wrong_refused": 0.0, "failed": ["answer_word_lead_in", "backticks", "bold_answer", "hedge", "leading_space", "parentheses", "superseded_draft", "unclosed_wrap"], "note": "installed: lm-eval 0.4.14.dev0 (main d6de816); known: #3110, PR #4417"}, {"id": "OpenCompass/first_option_postprocess", "library": "OpenCompass", "kind": "letter", "tests": 15, "score": 60.0, "credit_kept": 72.7, "wrong_refused": 25.0, "failed": ["backticks", "bold_answer", "hedge", "parentheses", "superseded_draft", "superseded_draft_bold_line"], "note": "known: #2725, PR #2726"}, {"id": "OpenCompass/post_process_mtbench", "library": "OpenCompass", "kind": "judge", "tests": 9, "score": 66.7, "credit_kept": 66.7, "wrong_refused": null, "failed": ["revised_verdict", "token_bold", "token_quoted"], "note": "PR #2781 (35 of 5,440 GPT-4 judgments dropped)"}, {"id": "WildBench/parse_result", "library": "WildBench", "kind": "judge", "tests": 9, "score": 55.6, "credit_kept": 55.6, "wrong_refused": null, "failed": ["revised_verdict", "token_bold", "token_quoted", "token_trailing_period"], "note": "repository dormant since 2024"}, {"id": "Inspect/f1()", "library": "Inspect", "kind": "text", "tests": 16, "score": 81.2, "credit_kept": 76.9, "wrong_refused": 100.0, "failed": ["curly_apostrophe", "curly_quotes", "en_dash"], "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; PR #6897"}, {"id": "Inspect/exact()", "library": "Inspect", "kind": "text", "tests": 13, "score": 76.9, "credit_kept": 72.7, "wrong_refused": 100.0, "failed": ["curly_apostrophe", "curly_quotes", "en_dash"], "note": "installed: inspect_ai 0.3.285, inspect_evals 50b8b19; PR #6897"}];
+const FIX = [["OpenCompass MT-Bench parser",66.7,100,"PR #2781"],["NeMo-Skills multiple choice",66.7,93.3,"PR #1553"],["SkyRL GSM8K",30.8,61.5,"PR #2826"],["LiveBench web_of_lies",88.2,94.1,"PR #599"],["LiveBench spatial",46.7,53.3,"PR #599"]];
+const KINDS = [["all","All"],["letter","Multiple choice"],["number","Numbers"],["math","Math (LaTeX)"],["text","Short text"],["judge","Judge replies"]];
+const WRONG = new Set(["superseded_draft","superseded_draft_bold_line","hedge","off_by_3","unclosed_wrap","reasoning_number_unparseable_final"]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => v == null ? "–" : (Math.round(v*10)/10) + "%";
+const answer = D.filter(r => r.kind !== "judge");
+const paid = answer.filter(r => r.failed.some(f => WRONG.has(f)));
+const draft = answer.filter(r => r.failed.some(f => f.startsWith("superseded_draft")));
+const libs = new Set(D.map(r => r.library)).size;
+document.getElementById("title").textContent = `${draft.length} of ${answer.length} answer graders credit an answer the model withdrew`;
+document.getElementById("figs").innerHTML = [[D.length,"graders scored"],[libs,"libraries"],[paid.length,"credit at least one wrong answer"],[D.filter(r=>!r.failed.length).length,"pass every test"]]
+  .map(([n,l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("");
+let kind = "all";
+const gauge = (v, w) => v == null ? `<div class="g na"><div class="t"></div><span>n/a</span></div>`
+  : `<div class="g${w ? " w" : ""}${w && v < 100 ? " bad" : ""}"><div class="t"><i style="width:${v}%"></i></div><span>${pct(v)}</span></div>`;
+function render(){
+  const rows = D.filter(r => kind === "all" || r.kind === kind);
+  const groups = KINDS.slice(1).filter(([k]) => rows.some(r => r.kind === k));
+  let h = `<div class="row head"><span>Grader</span><span>Score</span><span>Credit kept</span><span>Wrong refused</span><span>Fails on</span></div>`;
+  for (const [k,label] of groups){
+    h += `<div class="kind">${label}</div>`;
+    for (const r of rows.filter(r => r.kind === k).sort((a,b) => b.score - a.score || a.id.localeCompare(b.id))){
+      const [lib, ...rest] = r.id.split("/");
+      const fails = r.failed.length ? r.failed.map(f => `<code class="${WRONG.has(f) ? "w" : ""}">${esc(f)}</code>`).join("") : `<span class="ok">nothing</span>`;
+      h += `<div class="row"><div class="name"><b>${esc(rest.join("/"))}</b><small>${esc(lib)} · ${r.tests} tests</small></div>
+        <div class="score">${pct(r.score)}</div>${gauge(r.credit_kept,false)}${gauge(r.wrong_refused,true)}<div class="fails">${fails}</div>
+        ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}</div>`;
+    }
+  }
+  document.getElementById("board").innerHTML = h;
+  document.querySelectorAll("#kinds button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === kind));
+}
+document.getElementById("kinds").innerHTML = KINDS.filter(([k]) => k === "all" || D.some(r => r.kind === k))
+  .map(([k,l]) => `<button type="button" data-k="${k}">${l}</button>`).join("");
+document.getElementById("kinds").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ kind = b.dataset.k; render(); } });
+document.getElementById("fixes").innerHTML = FIX.map(([n,a,b,pr]) =>
+  `<div class="fix"><div>${esc(n)}<br><small style="color:var(--mute)">${pr}</small></div><div class="t"><i class="a" style="left:0;width:${a}%"></i><i class="b" style="left:0;width:${b}%"></i></div><span>${a}% → <b>${b}%</b></span></div>`).join("");
+render();
+}
+</script>
