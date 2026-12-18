@@ -1,0 +1,11 @@
+Regrade
+Copyright 2026 Ishan Nerlekar
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Regrade includes third-party work:
+
+- benchmark/prompts/mtbench_single_v1.txt is the MT-Bench `single-v1` judge prompt from FastChat
+  (https://github.com/lm-sys/FastChat), Apache License 2.0.
+
+The graders on the benchmark are not vendored: `regrade bench` clones each library at the pinned commit.

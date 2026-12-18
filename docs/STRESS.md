@@ -1,6 +1,6 @@
 # Scorer stress test
 
-`kernelmind stress` checks whether an Inspect scorer's verdict survives rewrites of the
+`regrade stress` checks whether an Inspect scorer's verdict survives rewrites of the
 text it grades. It runs the scorer offline: every model and judge call goes to a
 `mockllm` stand-in, so a run costs nothing and needs no network.
 
@@ -46,8 +46,8 @@ inspect_evals checkout:
 
 ```bash
 cd ~/Documents/inspect_evals
-PYTHONPATH=~/Documents/kernelmind-v2 uv run python -m kernelmind.cli stress --out ~/Documents/kernelmind-v2/results/stress
-PYTHONPATH=~/Documents/kernelmind-v2 uv run python -m kernelmind.cli stress inspect.choice vqa_rad.closed
+PYTHONPATH=~/Documents/Regrade uv run python -m regrade.cli stress --out ~/Documents/Regrade/results/stress
+PYTHONPATH=~/Documents/Regrade uv run python -m regrade.cli stress inspect.choice vqa_rad.closed
 ```
 
 It prints a table, then a recall check against `KNOWN` in `stress_probes.py`: the
@@ -76,7 +76,7 @@ It prints a table, then a recall check against `KNOWN` in `stress_probes.py`: th
 
 1. **Clean install.** A fresh clone from the commit, in a new environment (inspect_ai 0.3.285
    from PyPI, inspect_evals at 50b8b19), gives identical output: 38 findings, 18 of 18
-   known. The unit tests pass (`harness_tests/test_stress.py`).
+   known. The unit tests pass (`tests/test_stress.py`).
 2. **Fixed scorers lose their findings** (control). Two patched scorers, run through the same probes:
    - The #6537 fix for `match(numeric=True)` clears `off_by_3`. The two #6536 findings remain,
      since that patch does not touch them.
@@ -131,7 +131,7 @@ the probes don't flag a scorer that's already robust.
 
 ## Limits and next steps
 
-- Probes are hand-written adapters, 12 so far. `kernelmind stress-map` maps every eval to its scorers
+- Probes are hand-written adapters, 12 so far. `regrade stress-map` maps every eval to its scorers
   from the source (no imports): which evals inherit a built-in finding, and which custom
   scorers parse free text and still need a probe (see below).
 - Canonical inputs are synthetic. The `make_logs.py` approach (a real dataset sample, then
@@ -139,7 +139,7 @@ the probes don't flag a scorer that's already robust.
 - Some `same` rewrites are arguable for strict-format evals; a FLIP on, say, backticks is
   a judgement call, so each finding needs a human look before filing.
 
-## Coverage map (`kernelmind stress-map`, inspect_evals 50b8b19)
+## Coverage map (`regrade stress-map`, inspect_evals 50b8b19)
 
 125 evals define or call a scorer.
 
@@ -151,4 +151,4 @@ the probes don't flag a scorer that's already robust.
 
 Audit queue, ranked by how much free-text parsing the custom scorer does (top of list):
 cti_realm, theagentcompany, assistant_bench, browse_comp, mind2web, sycophancy, frontier_cs,
-anima, chembench, compute_eval, lingoly. Full list: `kernelmind stress-map <src> --out map.md`.
+anima, chembench, compute_eval, lingoly. Full list: `regrade stress-map <src> --out map.md`.

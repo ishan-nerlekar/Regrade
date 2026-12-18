@@ -1,7 +1,7 @@
 """Probes for Inspect scorers (inspect_ai built-ins and inspect_evals evals).
 
 Needs inspect_ai, and inspect_evals for the eval probes; both are imported lazily so the
-rest of kernelmind does not depend on them. Every model call is a mockllm stand-in, so a
+rest of regrade does not depend on them. Every model call is a mockllm stand-in, so a
 run costs nothing and needs no network.
 
 KNOWN lists findings confirmed by hand and filed upstream, for a recall check.

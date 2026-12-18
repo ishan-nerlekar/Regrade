@@ -1,5 +1,5 @@
 {
- "about": "Graders audited by `kernelmind bench`, pinned to the commit audited. {repo} is the checkout.",
+ "about": "Graders audited by `regrade bench`, pinned to the commit audited. {repo} is the checkout.",
  "graders": [
   {
    "id": "veRL/gsm8k strict",

@@ -118,7 +118,7 @@ def _inspect_one(task: str) -> list[dict]:
 def sweep_inspect(tasks: list[str], timeout: int = 120, python: str = sys.executable) -> list[Result]:
     out: list[Result] = []
     for t in tasks:
-        code = f"import json,sys; from kernelmind.graders.sweep import _inspect_one; print(json.dumps(_inspect_one({t!r})))"
+        code = f"import json,sys; from regrade.graders.sweep import _inspect_one; print(json.dumps(_inspect_one({t!r})))"
         try:
             p = subprocess.run([python, "-c", code], capture_output=True, text=True, timeout=timeout)
             line = p.stdout.strip().splitlines()[-1] if p.stdout.strip() else ""

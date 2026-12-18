@@ -1,4 +1,4 @@
-from kernelmind.rescore import read_choice, read_grader_word
+from regrade.rescore import read_choice, read_grader_word
 
 
 def test_read_choice_takes_last_answer_line_and_ignores_formatting():

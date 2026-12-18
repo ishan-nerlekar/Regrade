@@ -1,18 +1,18 @@
 # Grader audit: point it at any grader
 
-`kernelmind grader-audit` checks whether a grader's verdict survives rewrites that keep the
+`regrade grader-audit` checks whether a grader's verdict survives rewrites that keep the
 meaning of a model's answer, and whether it rejects near misses. It treats the grader as a
 black box: the same audit runs on an Inspect scorer, an lm-evaluation-harness filter and
 metric, a Python function or a command-line script. No datasets, API keys or network are
 needed; LLM-judge calls are replayed offline.
 
 ```bash
-kernelmind grader-audit --grader inspect:inspect_evals/gsm8k --target 18
-kernelmind grader-audit --grader lmeval:mmlu_pro_biology --target C --choices "A|B|C|D|E|F|G|H|I|J"
-kernelmind grader-audit --grader python:my_scorer.py:grade --target 18
-kernelmind grader-audit --grader "cmd:./grade.sh {target}" --target 18      # output on stdin
-kernelmind grader-audit --log run.eval                                      # a log's own scorer and samples
-kernelmind grader-sweep lmeval --out results/graders/lmeval                 # every grader, ranked
+regrade grader-audit --grader inspect:inspect_evals/gsm8k --target 18
+regrade grader-audit --grader lmeval:mmlu_pro_biology --target C --choices "A|B|C|D|E|F|G|H|I|J"
+regrade grader-audit --grader python:my_scorer.py:grade --target 18
+regrade grader-audit --grader "cmd:./grade.sh {target}" --target 18      # output on stdin
+regrade grader-audit --log run.eval                                      # a log's own scorer and samples
+regrade grader-sweep lmeval --out results/graders/lmeval                 # every grader, ranked
 ```
 
 Inspect and lm-eval graders need those packages installed in the environment you run from.
@@ -24,7 +24,7 @@ Inspect and lm-eval graders need those packages installed in the environment you
 1. *Which formats does it read?* The correct answer and a wrong one are written in a dozen
    common formats (`ANSWER: X`, `The answer is (X).`, `#### X`, `\boxed{X}`, a bare answer...),
    each bare and after a line of reasoning. A format is *read* when the two get different
-   verdicts. This replaces the hand-written adapters of `kernelmind stress`.
+   verdicts. This replaces the hand-written adapters of `regrade stress`.
 2. *Rewrites in each read format.* Meaning kept (bold, a full stop, parentheses, backticks, a
    trailing note, a bold label, `\boxed{}`, `18.0`, a lead-in sentence whose first word starts
    with another option's letter): the verdict must not change. Near misses (a superseded draft,
@@ -46,7 +46,7 @@ Graders that read none of the formats are reported as `NOFORMAT`, not guessed at
 ## Does it work? (Nov 20, 2026)
 
 **Recall without per-grader code.** Each known bug is audited by pointing the tool at the grader
-it lives in, nothing else (`kernelmind grader-audit --recall all`):
+it lives in, nothing else (`regrade grader-audit --recall all`):
 
 | Set | Re-found |
 |---|---|
@@ -78,11 +78,11 @@ some "same" rewrites are judgement calls for strict-format tasks.
 The `python:` adapter now takes a grader straight from the repository it lives in, with no wrapper:
 
 ```bash
-kernelmind grader-audit --grader python:verl/verl/utils/reward_score/math_dapo.py:compute_score --target 18
-kernelmind grader-audit --grader "python:verl/verl/utils/reward_score/gsm8k.py:compute_score?method=\"flexible\"" --target 18
-kernelmind grader-audit --grader python:open-instruct/open_instruct/ground_truth_utils.py:GSM8KVerifier --target 18
-kernelmind grader-audit --grader python:trl/trl/rewards/accuracy_rewards.py:_grade --target '\frac{3}{4}'
-kernelmind grader-audit --grader "python:opencompass/opencompass/utils/text_postprocessors.py:first_option_postprocess?options=\"ABCD\"" \
+regrade grader-audit --grader python:verl/verl/utils/reward_score/math_dapo.py:compute_score --target 18
+regrade grader-audit --grader "python:verl/verl/utils/reward_score/gsm8k.py:compute_score?method=\"flexible\"" --target 18
+regrade grader-audit --grader python:open-instruct/open_instruct/ground_truth_utils.py:GSM8KVerifier --target 18
+regrade grader-audit --grader python:trl/trl/rewards/accuracy_rewards.py:_grade --target '\frac{3}{4}'
+regrade grader-audit --grader "python:opencompass/opencompass/utils/text_postprocessors.py:first_option_postprocess?options=\"ABCD\"" \
   --target C --choices "A|B|C|D"
 ```
 
@@ -134,8 +134,8 @@ article. All must keep the verdict. Normalisers built on `string.punctuation` (t
 the typographic forms survive normalisation and the answer no longer matches.
 
 ```bash
-kernelmind grader-audit --grader inspect:scorer:f1 --target "Jean-Paul O'Neill"
-kernelmind grader-audit --grader "python:verl/verl/utils/reward_score/search_r1_like_qa_em.py:compute_score?_target={\"target\":[\"{t}\"]}" \
+regrade grader-audit --grader inspect:scorer:f1 --target "Jean-Paul O'Neill"
+regrade grader-audit --grader "python:verl/verl/utils/reward_score/search_r1_like_qa_em.py:compute_score?_target={\"target\":[\"{t}\"]}" \
   --target "O'Neill"
 ```
 
@@ -189,8 +189,8 @@ used (`examples/graders/math_verify_graders.py`): its default `parse()`, and the
 in open-r1's GRPO recipe.
 
 ```bash
-kernelmind grader-audit --grader python:examples/graders/math_verify_graders.py:default --target 18
-kernelmind grader-audit --grader python:examples/graders/math_verify_graders.py:openr1_reward --target '\frac{3}{4}'
+regrade grader-audit --grader python:examples/graders/math_verify_graders.py:default --target 18
+regrade grader-audit --grader python:examples/graders/math_verify_graders.py:openr1_reward --target '\frac{3}{4}'
 ```
 
 | Use | Target | Flagged |
@@ -281,9 +281,9 @@ Many LLM-judge benchmarks keep the call to the judge and the parsing of its repl
 the judge's text and returns a verdict (`[[A>B]]`, `[[8]]`). Point at that function and give it the judge prompt:
 
 ```bash
-kernelmind grader-audit --target "A>B" \
+regrade grader-audit --target "A>B" \
   --grader 'python:gen_judgment.py:get_score?patterns=["\\[\\[([AB<>=]+)\\]\\]"]&_judge_prompt=utils/judge_utils.py:JUDGE_PROMPT'
-kernelmind grader-audit --target 8 --grader 'python:common.py:score_pattern?_judge_prompt=judge_prompt.txt'
+regrade grader-audit --target 8 --grader 'python:common.py:score_pattern?_judge_prompt=judge_prompt.txt'
 ```
 
 - `?_judge_prompt=` takes a text file, a constant in a source file (`file.py:NAME`) or the text itself. The prompt is
@@ -314,7 +314,7 @@ LiveBench's maintainers re-scored 2,432 recent answers after the spatial report 
 runs two graders, typically the original and the fix, over the same real outputs and counts the verdicts that differ:
 
 ```bash
-kernelmind grader-diff --data outputs.jsonl --output-field response --target-field answer \
+regrade grader-diff --data outputs.jsonl --output-field response --target-field answer \
   --a python:repo/grader.py:score --b python:fixed/grader.py:score --out results/diff
 ```
 
@@ -370,7 +370,7 @@ Also fixed: NeMo-Skills keeps an `__init__.py` at the top of its checkout, so th
 
 ## A benchmark of graders (Dec 5)
 
-`kernelmind bench` runs the audit on a registry of graders pinned to a commit ([benchmark/graders.json](../benchmark/graders.json))
+`regrade bench` runs the audit on a registry of graders pinned to a commit ([benchmark/graders.json](../benchmark/graders.json))
 and scores each on the same rewrites: **credit kept** (the right answer reworded) and **wrong refused** (a withdrawn
 draft, a hedge, a near miss). Results: [benchmark/LEADERBOARD.md](../benchmark/LEADERBOARD.md); method and caveats:
 [benchmark/README.md](../benchmark/README.md). Two audit changes came with it: an empty result dict counts as no verdict,
@@ -379,8 +379,8 @@ and each entry's module stubs are dropped before the next entry loads.
 ## Limits
 
 - Text graders only. Verifiers that check a container's final state (Terminal-Bench) need
-  state rewrites, which `kernelmind audit` covers by hand-built near-miss solutions instead.
-- It shows a grader *can* break, not how often; `kernelmind rescore` (Inspect logs) and `kernelmind grader-diff`
+  state rewrites, which [KernelMind](https://github.com/ishan-nerlekar/KernelMind)'s `kernelmind audit` covers by hand-built near-miss solutions instead.
+- It shows a grader *can* break, not how often; `regrade rescore` (Inspect logs) and `regrade grader-diff`
   (any JSONL of outputs) measure that.
 - For LLM judges it tests how the reply is read, not whether the judgement is right.
 - Synthetic samples miss scorers that read sample metadata; point `--log` at a real log for those.

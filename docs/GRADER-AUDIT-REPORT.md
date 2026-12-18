@@ -1,6 +1,6 @@
 # What breaks in the graders behind AI evals and RL rewards
 
-*Ishan Nerlekar · November 2026 · tool: [KernelMind](../README.md) `grader-audit` and `audit`*
+*Ishan Nerlekar · November 2026 · tools: [Regrade](../README.md) `grader-audit` and [KernelMind](https://github.com/ishan-nerlekar/KernelMind) `audit`*
 
 Every benchmark score and every RL reward passes through a grader: a regex, a normaliser, an LLM judge or a test
 suite that turns a model's output into a verdict. If the grader misreads a correct answer, the model is scored as
@@ -98,12 +98,12 @@ from before veRL switched to the last answer in June 2025 (veRL #1630); the copy
 is likewise an older copy of veRL's `math_dapo`, behind veRL's markdown fixes. A tool that can point at any file finds
 the copies quickly.
 
-**Container verifiers too.** The same idea with whole solutions instead of answer rewrites (`kernelmind audit`):
+**Container verifiers too.** The same idea with whole solutions instead of answer rewrites (`kernelmind audit`, in [KernelMind](https://github.com/ishan-nerlekar/KernelMind)):
 near-miss solutions that each break one requirement of the task. 12 of 26 Terminal-Bench 2.0 tasks accept a solution
 that is wrong by the task's own words (a Coq "proof" that assumes the theorem as an axiom, a training step with no
 backward pass; [#92–#103](https://github.com/harbor-framework/terminal-bench-2/issues/92)), and 8 Terminal-Bench 4.0
 tasks were filed ([#2730–#2737](https://github.com/harbor-framework/terminal-bench/issues/2730)), with test fixes as PRs.
-Details: [REPORT.md](REPORT.md).
+Details: [REPORT.md](https://github.com/ishan-nerlekar/KernelMind/blob/main/docs/REPORT.md).
 
 **Agent benchmarks' hidden tests.** GitNexus grades its own coding-agent benchmark with hidden tests. The `list_repos`
 task asks for a filter on the repository name, but every test repository's path contains its name, so a filter on the
@@ -116,10 +116,10 @@ weighted F1 of 0.61 against 0.75 for a precise review, and two per file reach re
 ## How the tool works
 
 ```bash
-kernelmind grader-audit --grader inspect:inspect_evals/gpqa_diamond --target C --choices "A|B|C|D"
-kernelmind grader-audit --grader lmeval:mmlu_pro_biology --target C --choices "A|B|C|D|E|F|G|H|I|J"
-kernelmind grader-audit --grader python:verl/verl/utils/reward_score/math_dapo.py:compute_score --target 18
-kernelmind grader-audit --grader "cmd:./grade.sh {target}" --target 18
+regrade grader-audit --grader inspect:inspect_evals/gpqa_diamond --target C --choices "A|B|C|D"
+regrade grader-audit --grader lmeval:mmlu_pro_biology --target C --choices "A|B|C|D|E|F|G|H|I|J"
+regrade grader-audit --grader python:verl/verl/utils/reward_score/math_dapo.py:compute_score --target 18
+regrade grader-audit --grader "cmd:./grade.sh {target}" --target 18
 ```
 
 1. **Discover the format.** The correct answer and a wrong one are written in about a dozen common output formats.
@@ -152,16 +152,16 @@ Details and every flag per grader: [GRADERS.md](GRADERS.md).
 
 - It shows a grader *can* misread an answer, not how often real models trigger it. Where real outputs were available,
   they were checked (the wmdp_bio numbers above are another contributor's measurement; LiveBench's re-scoring found no
-  change). `kernelmind grader-diff` runs an original and a fixed grader over real outputs to measure this; most
+  change). `regrade grader-diff` runs an original and a fixed grader over real outputs to measure this; most
   findings are not yet measured on real runs.
 - For LLM judges it tests how the reply is parsed, not whether the judge's judgement is right.
-- Text graders only. Container-state verifiers need whole near-miss solutions, which `kernelmind audit` builds per task.
+- Text graders only. Container-state verifiers need whole near-miss solutions, which [KernelMind](https://github.com/ishan-nerlekar/KernelMind)'s `kernelmind audit` builds per task.
 
 ## Reproduce
 
 ```bash
-git clone https://github.com/ishan-nerlekar/KernelMind && cd KernelMind
+git clone https://github.com/ishan-nerlekar/Regrade && cd Regrade
 pip install -e .                       # plus inspect_ai / inspect_evals / lm-eval for those adapters
-python -m kernelmind.cli grader-audit --recall all --logs <make_logs.py output>   # the recall sets
-python -m kernelmind.cli grader-sweep inspect --out results/graders/inspect          # every Inspect task, ranked
+python -m regrade.cli grader-audit --recall all --logs <make_logs.py output>   # the recall sets
+python -m regrade.cli grader-sweep inspect --out results/graders/inspect          # every Inspect task, ranked
 ```

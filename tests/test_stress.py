@@ -1,4 +1,4 @@
-from kernelmind.stress import UNSCORED, Case, Probe, answer_cases, compare_known, judge_cases, run
+from regrade.stress import UNSCORED, Case, Probe, answer_cases, compare_known, judge_cases, run
 
 
 def test_answer_cases_keep_or_break_meaning():
@@ -51,7 +51,7 @@ def test_compare_known():
 
 
 def test_stress_map(tmp_path):
-    from kernelmind.stress_map import exposure, scan
+    from regrade.stress_map import exposure, scan
     ev = tmp_path / "toy"
     ev.mkdir()
     (ev / "toy.py").write_text(

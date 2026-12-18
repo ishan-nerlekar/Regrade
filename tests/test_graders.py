@@ -1,9 +1,9 @@
 import asyncio
 import re
 
-from kernelmind.graders import adapters
-from kernelmind.graders.adapters import CommandGrader, PythonGrader
-from kernelmind.graders.core import (UNSCORED, Sample, audit, audit_answers, audit_judge, discover_frames,
+from regrade.graders import adapters
+from regrade.graders.adapters import CommandGrader, PythonGrader
+from regrade.graders.core import (UNSCORED, Sample, audit, audit_answers, audit_judge, discover_frames,
                                      findings, judge_templates, judge_vocabulary, label, recall)
 
 
@@ -288,7 +288,7 @@ def test_pipeline_extractor_then_comparator(tmp_path):
                "    return m[-1] if m else None\n"
                "def math_equal(gt_answer, predicted_answer):\n"
                "    return predicted_answer is not None and float(predicted_answer) == float(gt_answer)\n")
-    from kernelmind.graders.adapters import load_grader
+    from regrade.graders.adapters import load_grader
     g = load_grader(f"python:{f}:extract_answer|python:{f}:math_equal")
     assert run(g.grade("work\nThe final answer is 18", Sample("18"))) == "1"
     assert run(g.grade("no answer here", Sample("18"))) == "0"
@@ -320,7 +320,7 @@ def test_llm_parameter_gets_a_scripted_judge(tmp_path):
 
 
 def test_list_answers_get_a_well_formed_near_miss_and_return_to_first():
-    from kernelmind.graders.core import wrong_answer
+    from regrade.graders.core import wrong_answer
     assert wrong_answer(Sample("yes, no, yes"), "text") == "yes, no, no"
 
     def first_occurrence(output, target):  # web_of_lies-style: earliest occurrence of each candidate
@@ -379,8 +379,8 @@ def test_output_template_and_library_named_like_a_subpackage(tmp_path):
 
 def test_grader_diff_counts_changed_verdicts_on_real_outputs(tmp_path):
     import json as _json
-    from kernelmind.graders.adapters import load_grader
-    from kernelmind.graders.diff import diff, field
+    from regrade.graders.adapters import load_grader
+    from regrade.graders.diff import diff, field
     f = _write(tmp_path, "g.py", "import re\n"
                "def first(response, target):\n    m = re.findall(r'#### (\\d+)', response)\n    return bool(m) and m[0] == target\n"
                "def last(response, target):\n    m = re.findall(r'#### (\\d+)', response)\n    return bool(m) and m[-1] == target\n"
@@ -403,10 +403,10 @@ def test_grader_diff_counts_changed_verdicts_on_real_outputs(tmp_path):
     g = {r["group"]: r for r in res["groups"]}
     assert (g["m1"]["rank_a"], g["m1"]["rank_b"], g["m2"]["rank_a"], g["m2"]["rank_b"]) == (2, 1, 1, 2)
     assert g["m1"]["inside_noise"] and not g["m2"]["inside_noise"] and g["m1"]["swapped_with"] == ["m2"]
-    from kernelmind.graders.diff import _score
+    from regrade.graders.diff import _score
     assert _score("score=8") == 8 and _score("8.0") == 8 and _score("a=1,b=2") is None and _score("unscored") is None
     p = tmp_path / "d.jsonl"; p.write_text("\n".join(_json.dumps(r) for r in rows))
-    from kernelmind.cli import main
+    from regrade.cli import main
     assert main(["grader-diff", "--a", f"python:{f}:first", "--b", f"python:{f}:last", "--data", str(p),
                  "--output-field", "r.text", "--target-field", "gt"]) == 0
 
@@ -427,7 +427,7 @@ def test_unclosed_wrap_catches_an_opened_bracket_read_as_the_letter(tmp_path):
 
 
 def test_json_prompt_with_several_keys_puts_the_verdict_in_the_value_slot():
-    from kernelmind.graders.core import judge_templates
+    from regrade.graders.core import judge_templates
     t = judge_templates('Reply in JSON: {"strengths": "[...]", "weaknesses": "[...]", "score": "[1~10]"}')
     assert '{"score": "{v}"}' in t and not any('"strengths"' in x for x in t)
 
@@ -444,7 +444,7 @@ def test_answer_word_lead_in_catches_a_first_letter_read_as_the_option(tmp_path)
 def test_bench_scores_each_rewrite_once_and_ranks(tmp_path):
     import json
 
-    from kernelmind.graders import bench
+    from regrade.graders import bench
 
     graders = tmp_path / "g.py"
     graders.write_text(

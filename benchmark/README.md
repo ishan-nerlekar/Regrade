@@ -9,9 +9,9 @@ Current results: [LEADERBOARD.md](LEADERBOARD.md), as a page: [leaderboard.html]
 ## Run it
 
 ```bash
-kernelmind bench                                   # every grader in graders.json
-kernelmind bench --only veRL LiveBench             # entries whose id contains one of these
-kernelmind bench --registry my_graders.json        # your own graders
+regrade bench                                   # every grader in graders.json
+regrade bench --only veRL LiveBench             # entries whose id contains one of these
+regrade bench --registry my_graders.json        # your own graders
 ```
 
 Pinned repositories are cloned (shallow, one commit) into `build/bench-repos`. `inspect:` and `lmeval:` entries use the
@@ -20,7 +20,7 @@ its rows into `results/bench/leaderboard.json`.
 
 ## How a grader is scored
 
-`kernelmind grader-audit` finds the output formats the grader reads (`ANSWER: C`, `#### 18`, `\boxed{}`, a judge's
+`regrade grader-audit` finds the output formats the grader reads (`ANSWER: C`, `#### 18`, `\boxed{}`, a judge's
 `Rating: [[8]]`) and applies the same rewrite families to each. Each rewrite is one test, failed if it fails in any
 format the grader reads.
 
@@ -39,7 +39,7 @@ metrics on a short answer are meant to fail when text is added).
 
 - A low *credit kept* is sometimes a design choice: GSM8K "strict" matchers only accept `#### 18`. The board shows
   the cost of that choice; it does not call it a bug. Filed bugs are linked in each entry's `note`.
-- It measures whether a grader *can* misread an answer, not how often real models trigger it. `kernelmind grader-diff`
+- It measures whether a grader *can* misread an answer, not how often real models trigger it. `regrade grader-diff`
   measures that on real outputs (OpenCompass MT-Bench: 35 of 5,440 GPT-4 judgments).
 - For judges, it tests how the judge's reply is parsed, not whether the judgment is right.
 - Fixes move the score. On the fix PRs' heads: OpenCompass MT-Bench parser 66.7% → 100%, NeMo-Skills multiple choice
