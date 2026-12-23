@@ -249,6 +249,18 @@ def test_repo_absolute_import_resolves_from_source_without_package_init(tmp_path
     assert run(g.grade("so **18**", Sample("18"))) == "1"
 
 
+def test_package_init_runs_only_when_the_grader_needs_a_name_from_it(tmp_path):
+    # NeMo-Gym: nemo_gym.server_runtime re-exports its base classes from __init__.py
+    _write(tmp_path, "kmrepo_d/__init__.py", "raise RuntimeError('package __init__ must not run')\n")
+    _write(tmp_path, "kmrepo_d/runtime/__init__.py", "import kmlib_d_missing\nfrom kmrepo_d.runtime.base import strip\n")
+    _write(tmp_path, "kmrepo_d/runtime/base.py", "def strip(s):\n    return s.strip()\n")
+    f = _write(tmp_path, "servers/mcq/app.py", "from kmrepo_d.runtime import strip\n"
+               "def score(ground_truth, llm_answer):\n    return int(strip(llm_answer) == ground_truth)\n")
+    g = PythonGrader(f"{f}:score")
+    assert g.stubbed == ["kmlib_d_missing"]
+    assert run(g.grade(" 18 ", Sample("18"))) == "1"
+
+
 def test_repo_root_with_init_next_to_pyproject_still_resolves(tmp_path):
     # NeMo-Skills ships an __init__.py at the checkout's top, next to pyproject.toml
     _write(tmp_path, "checkout/__init__.py", "")

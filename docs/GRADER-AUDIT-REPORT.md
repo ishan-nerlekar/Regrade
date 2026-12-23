@@ -117,7 +117,7 @@ weighted F1 of 0.61 against 0.75 for a precise review, and two per file reach re
 
 The same audit, plus reading the code, on slime, rLLM, AReaL, ROLL, NeMo-RL, NeMo-Gym (about 35 of its 233 resource
 servers), tinker-cookbook, reasoning-gym, EasyR1 and VLMEvalKit. Most of what it found was already on the projects'
-trackers, reported by other people. Four findings were not, and are filed:
+trackers, reported by other people. These were not, and are filed or fixed:
 
 | Grader | Response | Scored |
 |---|---|---|
@@ -125,12 +125,13 @@ trackers, reported by other people. Four findings were not, and are filed:
 | ROLL `crossthinkqa` ([#36](https://github.com/alibaba/ROLL/issues/36)) | `I don't know.`, correct choice I | reward 0.5 |
 | NeMo-Gym `google_search` ([#7791](https://github.com/NVIDIA-NeMo/Gym/issues/7791)) | `First guess \boxed{C}. Correcting: \boxed{B}` | C; a reply with no box raises |
 | NeMo-Gym `string_match` ([#7792](https://github.com/NVIDIA-NeMo/Gym/issues/7792)) | `Answer: 2025`, correct answer 2024 | reward 0.98 |
+| NeMo-Gym `gpqa_diamond`, found by the tool | `Answer: C` / `Wait, that is wrong.` / `Answer: **A**` | C; `Answer: **C**` alone is unread |
 
 rLLM's case is a new pattern: **the fallback pays**. When no verdict can be read, `llm_judge` gives any non-empty answer
 full reward, so a parsing failure or a missing setting turns into a perfect score. On its MultiChallenge benchmark the
 judge is never called, and "I refuse to answer." scores 1.
 
-Six graders from these libraries are now on the [leaderboard](../benchmark/LEADERBOARD.md). The counts at the top of this report are from
+Eight graders from these libraries are now on the [leaderboard](../benchmark/LEADERBOARD.md). The counts at the top of this report are from
 December 3 and do not include this section.
 
 ## How the tool works

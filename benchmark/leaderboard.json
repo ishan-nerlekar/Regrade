@@ -1322,5 +1322,71 @@
    }
   },
   "skipped": {}
+ },
+ {
+  "id": "NeMo-Gym/gpqa_diamond extract_letter",
+  "library": "NeMo-Gym",
+  "kind": "letter",
+  "repo": "https://github.com/NVIDIA-NeMo/Gym",
+  "commit": "a1cc480b10fdb7e78c6e009057bf59959b32f613",
+  "note": "",
+  "status": "ok",
+  "tests": 15,
+  "score": 66.7,
+  "credit_kept": 72.7,
+  "wrong_refused": 50.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "hedge",
+   "parentheses",
+   "superseded_draft"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\nAnswer: `C`",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\nAnswer: **C**",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nAnswer: C, though A is also plausible",
+    "got": "1"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\nAnswer: (C)",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nAnswer: C\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nAnswer: **A**",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "NeMo-Gym/google_search box_parser",
+  "library": "NeMo-Gym",
+  "kind": "letter",
+  "repo": "https://github.com/NVIDIA-NeMo/Gym",
+  "commit": "a1cc480b10fdb7e78c6e009057bf59959b32f613",
+  "note": "#7791",
+  "status": "ok",
+  "tests": 10,
+  "score": 90.0,
+  "credit_kept": 100.0,
+  "wrong_refused": 66.7,
+  "failed": [
+   "superseded_draft"
+  ],
+  "examples": {
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\n\\boxed{C}\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\n\\boxed{**A**}",
+    "got": "1"
+   }
+  },
+  "skipped": {}
  }
 ]

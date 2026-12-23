@@ -112,15 +112,19 @@ _STUBS = _Stubs()
 class _RepoPackages(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     """Absolute imports of the grader's own repository (`from livebench.process_results.util import ...` in a
     file that sits in a directory without __init__.py): directories under a known repo root become packages
-    whose __init__ is not run, like the grader file's own packages; modules inside import normally."""
+    whose __init__ is not run, like the grader file's own packages; modules inside import normally. A package
+    in `run_init` imports normally too: its __init__ defines a name that the grader needs."""
 
     def __init__(self):
         self.roots: dict[str, Path] = {}  # top-level package name -> directory that contains it
+        self.run_init: set[str] = set()
 
     def find_spec(self, fullname, path=None, target=None):
         top = fullname.split(".")[0]
         if top not in self.roots:
             return None
+        if fullname in self.run_init:
+            return importlib.machinery.PathFinder.find_spec(fullname, path or [str(self.roots[top])])
         d = self.roots[top].joinpath(*fullname.split("."))
         if d.is_dir():
             return importlib.machinery.ModuleSpec(fullname, self, is_package=True)
@@ -202,6 +206,13 @@ def load_file(path: str) -> tuple[types.ModuleType, list[str]]:
             return m, stubbed
         except Exception as e:
             sys.modules.pop(sp.name, None)
+            pkg = e.name if type(e) is ImportError else None
+            if pkg and pkg.split(".")[0] in _REPO.roots and pkg not in _REPO.run_init:
+                # `from pkg import name` failed because pkg's __init__ was skipped: run that one
+                _REPO.run_init.add(pkg)
+                for k in [k for k in sys.modules if k == pkg or k.startswith(pkg + ".")]:
+                    del sys.modules[k]
+                continue
             name = e.name if isinstance(e, ModuleNotFoundError) else _failing_import(e, p, root)
             if not name or name in _STUBS.names:
                 raise

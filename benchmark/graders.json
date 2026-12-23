@@ -435,6 +435,41 @@
     "D"
    ],
    "note": "known: #1911, PRs #1982, #1971"
+  },
+  {
+   "id": "NeMo-Gym/gpqa_diamond extract_letter",
+   "library": "NeMo-Gym",
+   "repo": "https://github.com/NVIDIA-NeMo/Gym",
+   "commit": "a1cc480b10fdb7e78c6e009057bf59959b32f613",
+   "spec": "python:{repo}/resources_servers/gpqa_diamond/app.py:extract_letter",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "frames": [
+    "Answer: {a}"
+   ]
+  },
+  {
+   "id": "NeMo-Gym/google_search box_parser",
+   "library": "NeMo-Gym",
+   "repo": "https://github.com/NVIDIA-NeMo/Gym",
+   "commit": "a1cc480b10fdb7e78c6e009057bf59959b32f613",
+   "spec": "python:{repo}/resources_servers/google_search/app.py:box_parser",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "frames": [
+    "\\boxed{{{a}}}"
+   ],
+   "note": "#7791"
   }
  ]
 }
