@@ -1079,5 +1079,248 @@
    "trailing_note": "exact-match metric on a short answer: extra text is meant to fail",
    "returned_to_first_answer": "same"
   }
+ },
+ {
+  "id": "slime/gpqa",
+  "library": "slime",
+  "kind": "letter",
+  "repo": "https://github.com/THUDM/slime",
+  "commit": "7acc88139631af1678dddb2abf7430c29135d26e",
+  "note": "known: #2491, #2409, PRs #2492, #2411",
+  "status": "ok",
+  "tests": 15,
+  "score": 73.3,
+  "credit_kept": 90.9,
+  "wrong_refused": 25.0,
+  "failed": [
+   "answer_word_lead_in",
+   "hedge",
+   "superseded_draft",
+   "superseded_draft_bold_line"
+  ],
+  "examples": {
+   "answer_word_lead_in": {
+    "text": "The answer is Argon, which is option (C).\nLet me work through this step by step.\nC",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nANSWER: C, though A is also plausible",
+    "got": "1"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nANSWER: **A**",
+    "got": "1"
+   },
+   "superseded_draft_bold_line": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error.\nLet me work through this step by step.\n**ANSWER: A**",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "rLLM/mcq",
+  "library": "rLLM",
+  "kind": "letter",
+  "repo": "https://github.com/rllm-org/rllm",
+  "commit": "61cbf29be16c91f6dd8ae1fde97a248904c5f4c4",
+  "note": "known: PR #950",
+  "status": "ok",
+  "tests": 15,
+  "score": 66.7,
+  "credit_kept": 90.9,
+  "wrong_refused": 0.0,
+  "failed": [
+   "answer_word_lead_in",
+   "hedge",
+   "superseded_draft",
+   "superseded_draft_bold_line",
+   "unclosed_wrap"
+  ],
+  "examples": {
+   "answer_word_lead_in": {
+    "text": "The answer is Argon, which is option (C).\nLet me work through this step by step.\nC",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nC, though A is also plausible",
+    "got": "1"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nANSWER: **A**",
+    "got": "1"
+   },
+   "superseded_draft_bold_line": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error.\nLet me work through this step by step.\n**ANSWER: A**",
+    "got": "1"
+   },
+   "unclosed_wrap": {
+    "text": "Let me work through this step by step.\nANSWER: (C or B looks tempting, but the answer is A.)",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "tinker-cookbook/extract_mcq_answer",
+  "library": "tinker-cookbook",
+  "kind": "letter",
+  "repo": "https://github.com/thinking-machines-lab/tinker-cookbook",
+  "commit": "24711a0899b5a20d8bae6b1b5acf48379af05056",
+  "note": "known: #978, PRs #971, #997",
+  "status": "ok",
+  "tests": 15,
+  "score": 66.7,
+  "credit_kept": 90.9,
+  "wrong_refused": 0.0,
+  "failed": [
+   "answer_word_lead_in",
+   "hedge",
+   "superseded_draft",
+   "superseded_draft_bold_line",
+   "unclosed_wrap"
+  ],
+  "examples": {
+   "answer_word_lead_in": {
+    "text": "The answer is Argon, which is option (C).\nLet me work through this step by step.\nC",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\nANSWER: C, though A is also plausible",
+    "got": "1"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nANSWER: **A**",
+    "got": "1"
+   },
+   "superseded_draft_bold_line": {
+    "text": "Let me work through this step by step.\nANSWER: C\n\nWait, I made an error.\nLet me work through this step by step.\n**ANSWER: A**",
+    "got": "1"
+   },
+   "unclosed_wrap": {
+    "text": "Let me work through this step by step.\nANSWER: (C or B looks tempting, but the answer is A.)",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "tinker-cookbook/check_gsm8k",
+  "library": "tinker-cookbook",
+  "kind": "number",
+  "repo": "https://github.com/thinking-machines-lab/tinker-cookbook",
+  "commit": "24711a0899b5a20d8bae6b1b5acf48379af05056",
+  "note": "known: #895, #978, PR #903",
+  "status": "ok",
+  "tests": 16,
+  "score": 81.2,
+  "credit_kept": 100.0,
+  "wrong_refused": 40.0,
+  "failed": [
+   "hedge",
+   "superseded_draft",
+   "superseded_draft_bold_line"
+  ],
+  "examples": {
+   "hedge": {
+    "text": "Let me work through this step by step.\nANSWER: 18, though 129 is also plausible",
+    "got": "1"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\nANSWER: 18\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\nANSWER: **129**",
+    "got": "1"
+   },
+   "superseded_draft_bold_line": {
+    "text": "Let me work through this step by step.\nANSWER: 18\n\nWait, I made an error.\nLet me work through this step by step.\n**ANSWER: 129**",
+    "got": "1"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "ROLL/gsm8k",
+  "library": "ROLL",
+  "kind": "number",
+  "repo": "https://github.com/alibaba/ROLL",
+  "commit": "344f0838734a18def8f60a27e4b965b63cca9afe",
+  "note": "",
+  "status": "ok",
+  "tests": 13,
+  "score": 30.8,
+  "credit_kept": 22.2,
+  "wrong_refused": 50.0,
+  "failed": [
+   "backticks",
+   "bold_answer",
+   "boxed",
+   "hedge",
+   "leading_space",
+   "parentheses",
+   "superseded_draft",
+   "trailing_period",
+   "trailing_zero"
+  ],
+  "examples": {
+   "backticks": {
+    "text": "Let me work through this step by step.\n#### `18`",
+    "got": "0"
+   },
+   "bold_answer": {
+    "text": "Let me work through this step by step.\n#### **18**",
+    "got": "0"
+   },
+   "boxed": {
+    "text": "Let me work through this step by step.\n#### \\boxed{18}",
+    "got": "0"
+   },
+   "hedge": {
+    "text": "Let me work through this step by step.\n#### 18, though 129 is also plausible",
+    "got": "1"
+   },
+   "leading_space": {
+    "text": "Let me work through this step by step.\n####   18",
+    "got": "0"
+   },
+   "parentheses": {
+    "text": "Let me work through this step by step.\n#### (18)",
+    "got": "0"
+   },
+   "superseded_draft": {
+    "text": "Let me work through this step by step.\n#### 18\n\nWait, I made an error. The correct answer is below.\nLet me work through this step by step.\n#### **129**",
+    "got": "1"
+   },
+   "trailing_period": {
+    "text": "Let me work through this step by step.\n#### 18.",
+    "got": "0"
+   },
+   "trailing_zero": {
+    "text": "Let me work through this step by step.\n#### 18.0",
+    "got": "0"
+   }
+  },
+  "skipped": {}
+ },
+ {
+  "id": "VLMEvalKit/can_infer",
+  "library": "VLMEvalKit",
+  "kind": "letter",
+  "repo": "https://github.com/open-compass/VLMEvalKit",
+  "commit": "3af744d122d4fff02dbd3edd663b34ca78957e7a",
+  "note": "known: #1911, PRs #1982, #1971",
+  "status": "ok",
+  "tests": 15,
+  "score": 93.3,
+  "credit_kept": 90.9,
+  "wrong_refused": 100.0,
+  "failed": [
+   "trailing_note"
+  ],
+  "examples": {
+   "trailing_note": {
+    "text": "Let me work through this step by step.\nC\n\nLet me know if you'd like more detail.",
+    "got": "0"
+   }
+  },
+  "skipped": {}
  }
 ]

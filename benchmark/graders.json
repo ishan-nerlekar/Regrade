@@ -355,6 +355,86 @@
     "J"
    ],
    "note": "installed: lm-eval 0.4.14.dev0 (main d6de816); known: #3110, PR #4417"
+  },
+  {
+   "id": "slime/gpqa",
+   "library": "slime",
+   "repo": "https://github.com/THUDM/slime",
+   "commit": "7acc88139631af1678dddb2abf7430c29135d26e",
+   "spec": "python:{repo}/slime/rollout/rm_hub/gpqa.py:compute_gpqa_reward",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "note": "known: #2491, #2409, PRs #2492, #2411"
+  },
+  {
+   "id": "rLLM/mcq",
+   "library": "rLLM",
+   "repo": "https://github.com/rllm-org/rllm",
+   "commit": "61cbf29be16c91f6dd8ae1fde97a248904c5f4c4",
+   "spec": "python:{repo}/rllm/eval/reward_fns/mcq.py:_extract_choice_letter",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "note": "known: PR #950"
+  },
+  {
+   "id": "tinker-cookbook/extract_mcq_answer",
+   "library": "tinker-cookbook",
+   "repo": "https://github.com/thinking-machines-lab/tinker-cookbook",
+   "commit": "24711a0899b5a20d8bae6b1b5acf48379af05056",
+   "spec": "python:{repo}/tinker_cookbook/eval/benchmarks/_common.py:extract_mcq_answer",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "note": "known: #978, PRs #971, #997"
+  },
+  {
+   "id": "tinker-cookbook/check_gsm8k",
+   "library": "tinker-cookbook",
+   "repo": "https://github.com/thinking-machines-lab/tinker-cookbook",
+   "commit": "24711a0899b5a20d8bae6b1b5acf48379af05056",
+   "spec": "python:{repo}/tinker_cookbook/eval/benchmarks/_common.py:check_gsm8k",
+   "target": "18",
+   "note": "known: #895, #978, PR #903"
+  },
+  {
+   "id": "ROLL/gsm8k",
+   "library": "ROLL",
+   "repo": "https://github.com/alibaba/ROLL",
+   "commit": "344f0838734a18def8f60a27e4b965b63cca9afe",
+   "spec": "python:{repo}/roll/pipeline/rlvr/rewards/gsm8k_math_reward_worker.py:compute_gsm8k_score",
+   "target": "18",
+   "frames": [
+    "#### {a}"
+   ]
+  },
+  {
+   "id": "VLMEvalKit/can_infer",
+   "library": "VLMEvalKit",
+   "repo": "https://github.com/open-compass/VLMEvalKit",
+   "commit": "3af744d122d4fff02dbd3edd663b34ca78957e7a",
+   "spec": "python:{repo}/vlmeval/utils/matching_util.py:can_infer?choices={\"A\":\"red\",\"B\":\"green\",\"C\":\"blue\",\"D\":\"black\"}",
+   "target": "C",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "note": "known: #1911, PRs #1982, #1971"
   }
  ]
 }

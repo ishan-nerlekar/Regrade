@@ -113,6 +113,25 @@ hidden label on any line overlap, with no limit on the finding's span: one whole
 weighted F1 of 0.61 against 0.75 for a precise review, and two per file reach recall 1.0
 ([#4296](https://github.com/abhigyanpatwari/GitNexus/issues/4296); fixed in #4301 by another contributor, capping a finding's span).
 
+## December 23, 2026: ten more libraries
+
+The same audit, plus reading the code, on slime, rLLM, AReaL, ROLL, NeMo-RL, NeMo-Gym (about 35 of its 233 resource
+servers), tinker-cookbook, reasoning-gym, EasyR1 and VLMEvalKit. Most of what it found was already on the projects'
+trackers, reported by other people. Three findings were not, and are filed:
+
+| Grader | Response | Scored |
+|---|---|---|
+| rLLM `llm_judge` ([#1019](https://github.com/rllm-org/rllm/issues/1019), [PR #1021](https://github.com/rllm-org/rllm/pull/1021)) | judge replies `{"score": 0, "reasoning": "it returned {} instead"}` | reward 1 |
+| ROLL `crossthinkqa` ([#36](https://github.com/alibaba/ROLL/issues/36)) | `I don't know.`, correct choice I | reward 0.5 |
+| NeMo-Gym `google_search` ([#7791](https://github.com/NVIDIA-NeMo/Gym/issues/7791)) | `First guess \boxed{C}. Correcting: \boxed{B}` | C; a reply with no box raises |
+
+rLLM's case is a new pattern: **the fallback pays**. When no verdict can be read, `llm_judge` gives any non-empty answer
+full reward, so a parsing failure or a missing setting turns into a perfect score. On its MultiChallenge benchmark the
+judge is never called, and "I refuse to answer." scores 1.
+
+Six graders from these libraries are now on the [leaderboard](../benchmark/LEADERBOARD.md). The counts at the top of this report are from
+December 3 and do not include this section.
+
 ## How the tool works
 
 ```bash
