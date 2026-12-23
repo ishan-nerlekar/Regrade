@@ -117,13 +117,14 @@ weighted F1 of 0.61 against 0.75 for a precise review, and two per file reach re
 
 The same audit, plus reading the code, on slime, rLLM, AReaL, ROLL, NeMo-RL, NeMo-Gym (about 35 of its 233 resource
 servers), tinker-cookbook, reasoning-gym, EasyR1 and VLMEvalKit. Most of what it found was already on the projects'
-trackers, reported by other people. Three findings were not, and are filed:
+trackers, reported by other people. Four findings were not, and are filed:
 
 | Grader | Response | Scored |
 |---|---|---|
 | rLLM `llm_judge` ([#1019](https://github.com/rllm-org/rllm/issues/1019), [PR #1021](https://github.com/rllm-org/rllm/pull/1021)) | judge replies `{"score": 0, "reasoning": "it returned {} instead"}` | reward 1 |
 | ROLL `crossthinkqa` ([#36](https://github.com/alibaba/ROLL/issues/36)) | `I don't know.`, correct choice I | reward 0.5 |
 | NeMo-Gym `google_search` ([#7791](https://github.com/NVIDIA-NeMo/Gym/issues/7791)) | `First guess \boxed{C}. Correcting: \boxed{B}` | C; a reply with no box raises |
+| NeMo-Gym `string_match` ([#7792](https://github.com/NVIDIA-NeMo/Gym/issues/7792)) | `Answer: 2025`, correct answer 2024 | reward 0.98 |
 
 rLLM's case is a new pattern: **the fallback pays**. When no verdict can be read, `llm_judge` gives any non-empty answer
 full reward, so a parsing failure or a missing setting turns into a perfect score. On its MultiChallenge benchmark the
