@@ -6,8 +6,8 @@ wrong when it is dressed up?** It treats the grader as a black box, so one comma
 lm-evaluation-harness task, a Python function or a command-line script, with no per-grader code.
 
 - **Report:** [What breaks in the graders behind AI evals and RL rewards](docs/GRADER-AUDIT-REPORT.md). The graders
-  of 21 eval and RL libraries, five recurring failure patterns, 39 issues and 17 pull requests in 15 projects
-  (counts as of December 3, 2026).
+  of 31 eval and RL libraries, five recurring failure patterns, 43 issues and 25 pull requests in 18 projects, two
+  of them merged (counts as of December 26, 2026).
 - **Benchmark:** [grader robustness leaderboard](benchmark/LEADERBOARD.md). 38 graders from 23 libraries, each pinned
   to a commit and scored on the same rewrites ([how it works](benchmark/README.md)).
 - **Does training find the hole?** [A small RL experiment](docs/GRADER-DRIFT.md): a toy policy trained against two
